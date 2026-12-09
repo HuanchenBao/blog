@@ -12,6 +12,7 @@
       --secondary: #4c514b;
       --accent: #295246;
       --rule: #d9ddd5;
+      --post-rule: #88968c;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       color: var(--ink);
       background: var(--paper);
@@ -36,13 +37,30 @@
     main { padding-block: clamp(48px, 8vw, 86px) 80px; }
     h1, h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
     h1 { font-size: clamp(50px, 9vw, 72px); line-height: 1; }
-    article {
-      margin-top: 32px;
-      padding-block: 30px;
-      border-block: 1px solid var(--rule);
+    .intro {
+      margin: 16px 0 0;
+      color: var(--secondary);
+      font-size: 1.125rem;
+      line-height: 1.6;
     }
-    article + article { margin-top: 0; border-top: 0; }
-    h2 { font-size: clamp(28px, 4.1vw, 36px); line-height: 1.18; }
+    article {
+      margin-top: 36px;
+      padding-block: 28px 36px;
+      border-top: 2px solid var(--post-rule);
+    }
+    article + article { margin-top: 0; }
+    h2 { font-size: clamp(29px, 5vw, 38px); font-weight: 700; line-height: 1.16; }
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-bottom: 9px;
+      color: var(--accent);
+      font-size: .875rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .post-meta .date-note { color: var(--secondary); font-weight: 400; }
     article p {
       margin: 15px 0 0;
       max-width: 64ch;
@@ -60,7 +78,12 @@
   </header>
   <main class="wrap">
     <h1>Blog</h1>
+    <p class="intro">A personal blog about whatever’s on my mind, mathematical or otherwise.</p>
     <article aria-labelledby="lean-calculus">
+      <div class="post-meta">
+        <time datetime="2025-10-27">27 October 2025</time>
+        <span class="date-note">· CTLT article date</span>
+      </div>
       <h2 id="lean-calculus">Teaching Calculus using Lean 4</h2>
       <p>I was awarded a one-year Teaching Enhancement Grant from the Centre for Teaching, Learning and Technology (NUS), jointly with Wang Fei and Zhang Lei. I wrote an article for CTLT Teaching Connections about our project.</p>
       <a class="article-link" href="https://blog.nus.edu.sg/teachingconnections/2025/10/27/2025-baohc/">Read the article on CTLT Teaching Connections</a>
