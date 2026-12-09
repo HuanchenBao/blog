@@ -72,9 +72,10 @@
       margin: 2rem 0 0;
       font: 700 clamp(22px, 3vw, 27px)/1.25 Georgia, "Times New Roman", serif;
     }
-    article .byline, article .publication { font-size: .95rem; }
+    article .byline, article .post-preface p { font-size: .95rem; }
     article .byline { margin-top: .65rem; }
-    article .publication { margin: .25rem 0 1.75rem; }
+    article .post-preface { margin-bottom: 1.75rem; }
+    article .post-preface p:first-child { margin-top: 0; }
     article ol {
       max-width: 74ch;
       margin: .75rem 0 0;
@@ -108,13 +109,16 @@
   <main class="wrap">
     <h1>Blog</h1>
     <p class="intro">A personal blog about whatever’s on my mind, mathematical or otherwise.</p>
-    <article aria-labelledby="lean-calculus">
+    <article id="lean-calculus" aria-labelledby="lean-calculus-title">
+      <div class="post-preface">
+        <p>I was awarded a one-year Teaching Enhancement Grant from the Centre for Teaching, Learning and Technology (NUS), jointly with Wang Fei and Zhang Lei.</p>
+        <p>Originally published in <a href="https://blog.nus.edu.sg/teachingconnections/2025/10/27/2025-baohc/">NUS CTLT Teaching Connections</a> as “Building Interactive Learning Games in Lean 4: An Education Project Report.”</p>
+      </div>
       <div class="post-meta">
         <time datetime="2025-10-27">27 October 2025</time>
       </div>
-      <h2 id="lean-calculus">Building Interactive Learning Games in Lean 4: An Education Project Report</h2>
+      <h2 id="lean-calculus-title">Building Interactive Learning Games in Lean 4: An Education Project Report</h2>
       <p class="byline">BAO Huanchen, Dept of Mathematics, Faculty of Science</p>
-      <p class="publication">Originally published in <a href="https://blog.nus.edu.sg/teachingconnections/2025/10/27/2025-baohc/">NUS CTLT Teaching Connections</a>.</p>
 
       <p>Over the past year, our team has been working on an education project that explores how formal proof technology can support undergraduate teaching in mathematics. In logic and mathematics, a formal proof or derivation is a finite sequence of sentences (known as well-formed formulas when relating to formal language), each of which is an axiom, an assumption, or follows from the preceding sentences in the sequence, according to the rule of inference. It differs from a natural language argument in that it is rigorous, unambiguous and mechanically verifiable. Below are sample codes showing that multiples of even integers are still even (from <a href="https://leanprover-community.github.io/mathematics_in_lean/">Mathematics in Lean</a> by Jeremy Avigad and Patrick Massot).</p>
       <figure>
