@@ -48,7 +48,11 @@
       padding-block: 28px 36px;
       border-top: 2px solid var(--post-rule);
     }
-    article + article { margin-top: 0; }
+    article + article {
+      margin-top: clamp(56px, 9vw, 96px);
+      padding-top: 40px;
+      border-top: 5px solid var(--accent);
+    }
     h2 { font-size: clamp(29px, 5vw, 38px); font-weight: 700; line-height: 1.16; }
     .post-meta {
       display: flex;
