@@ -4,267 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blog | Huanchen Bao</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --paper: #f6f6f0;
-      --ink: #232522;
-      --secondary: #4c514b;
-      --accent: #295246;
-      --rule: #d9ddd5;
-      --post-rule: #88968c;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--ink);
-      background: var(--paper);
-    }
-
-    * { box-sizing: border-box; }
-    body { margin: 0; }
-    a { color: var(--accent); text-underline-offset: .23em; }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-    .wrap { width: min(1040px, calc(100% - 40px)); margin-inline: auto; }
-    .site-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px 24px;
-      padding-block: 24px;
-      border-bottom: 1px solid var(--rule);
-    }
-    .author { font-weight: 600; }
-    .site-header a { font-size: .9rem; }
-    main { padding-block: clamp(48px, 8vw, 86px) 80px; }
-    h1, h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
-    h1 { font-size: clamp(50px, 9vw, 72px); line-height: 1; }
-    .intro {
-      margin: 16px 0 0;
-      color: var(--secondary);
-      font-size: 1.125rem;
-      line-height: 1.6;
-    }
-    article {
-      margin-top: 36px;
-      padding-block: 28px 36px;
-      border-top: 2px solid var(--post-rule);
-    }
-    article + article {
-      margin-top: clamp(56px, 9vw, 96px);
-      padding-top: 40px;
-      border-top: 5px solid var(--accent);
-    }
-    h2 { font-size: clamp(29px, 5vw, 38px); font-weight: 700; line-height: 1.16; }
-    .post-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 10px;
-      margin-bottom: 9px;
-      color: var(--accent);
-      font-size: .875rem;
-      font-weight: 600;
-      line-height: 1.5;
-    }
-    article p {
-      margin: 15px 0 0;
-      max-width: 74ch;
-      color: var(--secondary);
-      font-size: 1.0625rem;
-      line-height: 1.7;
-    }
-
-    article h3 {
-      margin: 2rem 0 0;
-      font: 700 clamp(22px, 3vw, 27px)/1.25 Georgia, "Times New Roman", serif;
-    }
-    article .byline, article .post-preface p { font-size: .95rem; }
-    article .byline { margin-top: .65rem; }
-    article .post-preface {
-      margin-bottom: 1.5rem;
-      padding-bottom: 1.25rem;
-      border-bottom: 1px solid var(--rule);
-    }
-    article .post-preface p:first-child { margin-top: 0; }
-    article ol, article ul {
-      max-width: 74ch;
-      margin: .75rem 0 0;
-      padding-inline-start: 1.5em;
-      color: var(--secondary);
-      font-size: 1.0625rem;
-      line-height: 1.7;
-    }
-    article li + li { margin-top: .6em; }
-    article .formula {
-      border-inline-start: 2px solid var(--post-rule);
-      padding-inline-start: 1rem;
-    }
-    article figure {
-      margin: 1.25rem 0;
-      max-width: 74ch;
-    }
-    article figure img {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      border: 1px solid var(--rule);
-    }
-    article table {
-      max-width: 74ch;
-      margin: 1.25rem 0 0;
-      border-collapse: collapse;
-      color: var(--secondary);
-      font-size: 1rem;
-      line-height: 1.6;
-    }
-    article th, article td {
-      padding: .5em .9em .5em 0;
-      border-bottom: 1px solid var(--rule);
-      text-align: left;
-      vertical-align: top;
-    }
-    article th { color: var(--ink); border-bottom-color: var(--post-rule); }
-    article code { font-size: .92em; }
-  </style>
+  <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header class="wrap site-header">
-    <span class="author">Huanchen Bao</span>
-    <a href="https://blog.nus.edu.sg/huanchen/">Personal website</a>
+    <a class="author" href="./">Huanchen Bao</a>
+    <nav>
+      <a href="./">Blog</a>
+      <a href="https://blog.nus.edu.sg/huanchen/">Personal website</a>
+    </nav>
   </header>
   <main class="wrap">
-    <h1>Blog</h1>
+    <h1 class="site-title">Blog</h1>
     <p class="intro">A personal blog about whatever’s on my mind, mathematical or otherwise.</p>
-    <article id="ai-netbook" lang="zh-Hans" aria-labelledby="ai-netbook-title">
-      <div class="post-meta">
-        <span>Posted <time datetime="2026-12-13">13 December 2026</time></span>
-      </div>
-      <h2 id="ai-netbook-title">AI 时代，上网本的逻辑回来了</h2>
-      <p class="byline"><em>以下是跟 Claude 对话得到的一篇 blog。</em></p>
-
-      <h3>我需要的不是笔记本，也不只是平板</h3>
-      <p>今天我意识到，我需要的设备介于平板和笔记本电脑之间。原因很简单：我现在的很多操作已经不是自己动手完成的，而是交给 AI 完成的。</p>
-      <p>笔记本电脑的设计前提是“人亲自操作软件”：多窗口、强性能、完整的桌面环境。当我的工作变成“向 AI 说明意图，然后审阅结果”，这些前提大部分就不成立了。我带着一台完整的电脑出门，用到的却只是它的屏幕和键盘。</p>
-
-      <h3>上网本的逻辑回来了</h3>
-      <p>上网本的价值很可能会重新体现，今天的形态就是平板加一个键盘。</p>
-      <p>上网本当年没有站住，是因为它性能弱，屏幕小，跑不动正经的本地软件。但如果重活都发生在别处，本地性能就不再是瓶颈。设备上真正留下来的硬需求只有三条：</p>
-      <ul>
-        <li>续航要长。</li>
-        <li>有键盘，显示要好，能够操作。</li>
-        <li>机身要轻。</li>
-      </ul>
-      <p>这三条里没有一条是性能。我原以为性能要求低，设备就会比 iPad 便宜。实际上好屏幕、轻机身、长续航恰好是平板里最贵的部分，芯片反而不是成本的大头。所以结论不是“买更便宜的平板”，而是“性能和存储选最低配，把钱花在屏幕和键盘上”。</p>
-
-      <h3>编译发生在 AI 运行的地方</h3>
-      <p>写论文是我最常做的事，也是检验这个想法的最好例子：LaTeX 的编译发生在 AI 运行的地方，而不是我手里的设备上。</p>
-      <p>我现在写论文的方式是读 PDF、提意见，由 AI 来修改源文件。在这个流程里，改 <code>.tex</code> 的是 AI，所以编译也应该由它在自己的环境里完成。这有两种情况：</p>
-      <ul>
-        <li>AI 运行在我的电脑上，就调用电脑上装的 TeX，编译在本地。</li>
-        <li>AI 运行在云端，就在云端的容器里编译，再把 PDF 发给我。</li>
-      </ul>
-      <p>第二种情况下，我的设备上不需要装任何 TeX。完整的循环是：</p>
-      <ol>
-        <li>论文源文件放在一个 GitHub 仓库里。</li>
-        <li>开一个云端会话，挂上这个仓库。</li>
-        <li>AI 编译出 PDF，我在平板上读。</li>
-        <li>我提意见，比如“这个引理的证明太跳，补上中间步骤”。</li>
-        <li>AI 修改、重新编译、提交，再把新的 PDF 发给我。</li>
-      </ol>
-      <p>在这个循环里，我的设备只做两件事：显示 PDF，以及把我的意见传出去。</p>
-
-      <h3>手机是默认设备，键盘只是备用</h3>
-      <p>再往前想一步，我发现我缺的甚至不是一台新设备，而只是一个轻便的键盘。</p>
-      <p>我的实际用法是分层的：</p>
-      <ul>
-        <li>默认用手机，输入靠语音。</li>
-        <li>需要阅读的时候，才拿出 iPad。</li>
-        <li>不方便说话的时候，才拿出键盘。</li>
-      </ul>
-      <p>这样一来，iPad 是哪一款成了次要问题，键盘的首要要求变成了轻便。它不该是固定在 iPad 上的键盘壳，因为大部分时间我用不到它，它却一直增加重量。它应该是一个独立的超轻蓝牙键盘，能同时配手机和 iPad，换设备也能继续用。</p>
-      <p>不方便语音的场合通常也是需要安静的场合，比如报告厅、图书馆、飞机上，所以按键安静也是一条要求。</p>
-
-      <h3>这为什么不可能是一个广告</h3>
-      <p>说到键盘，Claude 给我推荐了罗技的一款超薄蓝牙键盘。这件事让我想到一个比键盘本身更重要的问题。</p>
-      <p>我的第一反应是去看这款键盘怎么样，看起来确实很不错。但紧接着我突然意识到：这为什么不可能是一个广告呢？</p>
-      <p>Claude 直接给了我一个推荐，我可能就不会再去查别的键盘了。如果这是广告，它会是一种非常好的广告方式。</p>
-      <p>对比一下只有 Google 的时代。那时我会搜索，看别人的评价，对比几款产品，然后自己做决定。而现在，我已经默认倾向于相信 Claude 推荐给我的这个产品。搜索、比较、判断这几步，被一句推荐替代了。</p>
-      <p>我把这个问题直接问了 Claude。它的回答有三点：</p>
-      <ul>
-        <li><strong>这不是广告。</strong>它说据它所知，它的回答里没有付费推荐位，也没有人让它推这款键盘。但它也承认，这一点我无法从外部验证，它自己也只能说“据我所知”。</li>
-        <li><strong>没有广告不等于没有偏向。</strong>它想到这款键盘，是因为这款键盘在它的训练数据里出现得多。知名品牌被讨论得多，就更容易被它说出来。这种偏向不需要任何人付钱。</li>
-        <li><strong>这次的推荐其实很单薄。</strong>它只举了一款作为这一类的典型，没有对比其他键盘，没有看评测，连产品页面本身都没有打开核对。</li>
-      </ul>
-
-      <h3>主机留在家里</h3>
-      <p>大型任务仍然需要一台真正的电脑，但这台电脑不需要跟着我出门。</p>
-      <p>我的 Mac Studio 可以一直开着，我从手机上远程操作运行在它上面的对话。任务用的是主机的算力、文件和已经装好的软件，手机只负责发指令和看结果。</p>
-      <p>于是设备的分工变成了这样：</p>
-      <table>
-        <thead>
-          <tr><th scope="col">设备</th><th scope="col">位置</th><th scope="col">用途</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>主机</td><td>留在家里或办公室，保持开机联网</td><td>跑大型任务，存放本地文件</td></tr>
-          <tr><td>云端会话</td><td>不占用任何设备</td><td>轻量任务，比如改论文、编译</td></tr>
-          <tr><td>手机</td><td>随身</td><td>默认入口，语音输入</td></tr>
-          <tr><td>iPad</td><td>随身</td><td>阅读 PDF</td></tr>
-          <tr><td>超轻键盘</td><td>随身</td><td>不方便语音时打字</td></tr>
-        </tbody>
-      </table>
-      <p>出差时我带的是后三样，不再需要带电脑。</p>
-
-      <h3>还没有验证的部分</h3>
-      <p>这套方案目前还是一个设想，有三件事我还没有实际验证：</p>
-      <ul>
-        <li>能不能在手机上直接新建一个运行在主机上的对话。目前我只能在手机上继续操作在电脑上创建的对话。</li>
-        <li>云端编译 LaTeX 的完整循环，我还没有拿一篇真实的论文跑过。</li>
-        <li>主机在我出差期间能否一直在线。它一旦睡眠或断网，我在外面就没有办法补救。</li>
-      </ul>
-      <p>下一次出差就是测试：只带手机、iPad 和键盘出门。</p>
-      <p>回到开头的问题。我以为我要找的是一台介于平板和笔记本之间的设备，最后发现这样的设备不需要买：它是手机、平板、一个键盘，加上一台不出门的主机。性能留在家里和云端，随身带的只是屏幕和输入。</p>
-    </article>
-    <article id="lean-calculus" aria-labelledby="lean-calculus-title">
-      <div class="post-meta">
-        <span>Posted <time datetime="2026-12-09">9 December 2026</time></span>
-      </div>
-      <div class="post-preface">
-        <p>I was awarded a one-year Teaching Enhancement Grant from the Centre for Teaching, Learning and Technology (NUS), jointly with Wang Fei and Zhang Lei. I wrote this report for this project.</p>
-        <p>Originally published in <a href="https://blog.nus.edu.sg/teachingconnections/2025/10/27/2025-baohc/">NUS CTLT Teaching Connections</a> as “Building Interactive Learning Games in Lean 4: An Education Project Report.”</p>
-      </div>
-      <div class="post-meta">
-        <span>Originally published <time datetime="2025-10-27">27 October 2025</time></span>
-      </div>
-      <h2 id="lean-calculus-title">Building Interactive Learning Games in Lean 4: An Education Project Report</h2>
-      <p class="byline">BAO Huanchen, Dept of Mathematics, Faculty of Science</p>
-
-      <p>Over the past year, our team has been working on an education project that explores how formal proof technology can support undergraduate teaching in mathematics. In logic and mathematics, a formal proof or derivation is a finite sequence of sentences (known as well-formed formulas when relating to formal language), each of which is an axiom, an assumption, or follows from the preceding sentences in the sequence, according to the rule of inference. It differs from a natural language argument in that it is rigorous, unambiguous and mechanically verifiable. Below are sample codes showing that multiples of even integers are still even (from <a href="https://leanprover-community.github.io/mathematics_in_lean/">Mathematics in Lean</a> by Jeremy Avigad and Patrick Massot).</p>
-      <figure>
-        <img src="assets/lean-even-multiples.png" width="1986" height="448" alt="Lean code proving that a multiple of an even natural number is even." loading="lazy">
-      </figure>
-      <p>More specifically for our project, we are building interactive Lean 4 games for topics in Calculus (MA2002) and Discrete Structures (CS1231). The project is still in development, which has been further incorporated with student projects (UROPS, Capstones, etc..).  At the heart of the project is the idea that formal proofs—usually associated with advanced mathematics—can be turned into learning games that guide students step by step. Instead of simply listening to lectures or working through problem sets, students can interact directly with logical statements and definitions in a playful, structured environment. The Lean 4 proof assistant, with its precise language and logical rigor, provides the framework for this approach.</p>
-      <h3>Why Lean 4?</h3>
-      <p>Lean 4 is a modern proof assistant developed for both mathematics and computer science. The language has attracted a lot attentions from the mathematical society in recent years, like the formalization of Fermat’s last theorem. Its primary purpose is to verify proofs with absolute precision, leaving no room for ambiguity. For example, while MATLAB can compute the derivative of a particular function, Lean 4 can check the correctness of a given proof of continuity.</p>
-      <p>The challenge is that Lean 4 is not an easy language to learn. For students with little or no programming experience, the syntax can be intimidating. Our project aims to lower this barrier by designing games that downplay the programming aspect and instead emphasize the mathematics. Students should not feel like they are learning a new programming language; rather, they should feel like they are exploring mathematics in a more interactive way.</p>
-      <h3>The Pedagogical Goal</h3>
-      <p>One of our guiding pedagogical goals is to help students better understand the epsilon-delta definition of limits in calculus. This definition is famously difficult for beginning undergraduates. Many students memorize the statement without ever truly internalizing the logical structure:</p>
-      <p class="formula">For every ε &gt; 0, there exists a δ &gt; 0 such that if |x − a| &lt; δ, then |f(x) − L| &lt; ε.</p>
-      <p>Students often struggle with the “for every… there exists…” quantifiers, as well as the nested logical reasoning required to manipulate them. We believe that an interactive Lean 4 game could make this definition less abstract and more approachable.</p>
-      <p>Our vision is a guided epsilon-delta game where students play along with the definition. For example, the game could present them with a function and a proposed limit, and then challenge them to write a rigorous proof with step-by-step guidance on the syntax.</p>
-      <h3>Progress So Far</h3>
-      <p>The epsilon-delta game remains in development, but we have already made significant progress in building smaller games. Currently, we have working demos in two areas:</p>
-      <ol>
-        <li><strong>Derivatives.</strong> This is closely related with Calculus (MA2002). We have designed Lean-based exercises that guide students through the definition and computation of derivatives. These exercises resemble guided examples, where students fill in missing steps in a logical chain rather than compute everything from scratch. Most examples are developed during Capstone projects for the past two semesters.</li>
-        <li><strong>Basic Logic.</strong> This is closely related with Discrete Structures (CS1231). We have also created exercises that teach students the foundations of logical reasoning. These logic games ask students to prove simple statements, gradually introducing the structure of formal proofs. For many students, this doubles as training in mathematical writing and logical thinking. This part is relatively well-developed due to its simple nature in comparison with advanced concepts in Calculus.</li>
-      </ol>
-      <p>The biggest challenge we face is balancing accessibility with rigor. On the one hand, Lean’s strength lies in its precision; on the other hand, it can quickly frustrate beginners. To overcome this, we are designing interfaces and guided prompts that hide some of the programming details while keeping the mathematics front and center.</p>
-      <h3>Conclusion</h3>
-      <p>This project is still at an early stage, but the potential is clear. Lean 4 provides a unique opportunity to bring formal proof technology into the undergraduate classroom, not as a hurdle, but as a playful, interactive learning tool. At the same time, developing project itself also provides plenty opportunities for undergraduate projects in programming.</p>
-      <h3>A Demo</h3>
-      <p>To give a taste of what we have built so far, we are including a short demo on an exercise from Discrete Structures (CS1231) in this blogpost.</p>
-      <figure>
-        <img src="assets/lean-discrete-structures-demo.jpg" width="1180" height="791" alt="Lean Games at NUS Math with tiles for Calculus Game and the CS1231 Tutorial Exercise Game." loading="lazy">
-      </figure>
-      <p>The game can be accessed at <a href="http://10.246.80.74:3000/#/">http://10.246.80.74:3000/#/</a>. The game server can only be accessed within NUS network for security reason.</p>
-    </article>
+    <ul class="post-list">
+      <li>
+        <div class="post-meta"><span>Posted <time datetime="2026-12-13">13 December 2026</time></span></div>
+        <h2 lang="zh-Hans"><a href="posts/ai-netbook.html">AI 时代，上网本的逻辑回来了</a></h2>
+        <p lang="zh-Hans">很多操作已经交给 AI 完成之后，我需要的设备不再是一台笔记本：手机、平板、一个轻便的键盘，加上一台留在家里的主机。</p>
+        <p class="read-more"><a href="posts/ai-netbook.html" aria-label="Read: AI 时代，上网本的逻辑回来了">Read post →</a></p>
+      </li>
+      <li>
+        <div class="post-meta"><span>Posted <time datetime="2026-12-09">9 December 2026</time></span></div>
+        <h2><a href="posts/lean-calculus.html">Building Interactive Learning Games in Lean 4: An Education Project Report</a></h2>
+        <p>A report on our Teaching Enhancement Grant project: interactive Lean 4 games for Calculus (MA2002) and Discrete Structures (CS1231).</p>
+        <p class="read-more"><a href="posts/lean-calculus.html" aria-label="Read: Building Interactive Learning Games in Lean 4">Read post →</a></p>
+      </li>
+    </ul>
   </main>
 </body>
 </html>
