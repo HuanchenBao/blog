@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning machine learning as a mathematician | Huanchen Bao</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+  <header class="wrap site-header">
+    <a class="author" href="../">Huanchen Bao</a>
+    <nav>
+      <a href="../">Blog</a>
+      <a href="https://blog.nus.edu.sg/huanchen/">Personal website</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <p class="back"><a href="../">← All posts</a></p>
+    <article id="learning-ml" aria-labelledby="learning-ml-title">
+      <div class="post-meta">
+        <span>Posted <time datetime="2026-12-15">15 December 2026</time></span>
+      </div>
+      <h1 class="post-title" id="learning-ml-title">Learning machine learning as a mathematician</h1>
+
+      <p>I have started to learn machine learning. My starting point was something close to what I work on, representation theory. The first two papers I am reading study how neural networks learn group multiplication, or multiplication in an algebra.</p>
+      <p>The first is <a href="https://arxiv.org/abs/2302.03025">A Toy Model of Universality: Reverse Engineering How Networks Learn Group Operations</a> by Bilal Chughtai, Lawrence Chan and Neel Nanda (2023). It is a good paper to learn from: it is rather precise, and close to mathematical language.</p>
+      <p>The first thing I learned is not about the content. The machine learning community uses a totally different language from the one I am familiar with, and for me the translation is the more complicated part.</p>
+      <p>The second thing is about my own training. There are things I really want to pin down and make precise. But much about neural networks is not understood yet, and for many of the precise questions I ask, there is no answer. I have to change my mindset a little, to be more experiment-oriented, practical and empirical.</p>
+
+      <h2>The notebook</h2>
+      <p>Along the way I asked Claude to keep my learning notes up to date. At first I thought this was just a habit from the pre-AI era. Now I think the notes have a better use: they record where I am. The next time I ask a question, I ask Claude to answer based on my understanding, so the answer does not go too far.</p>
+      <p>For example, we generally ask AI to give an answer pretending that we are just in high school (or less). The notebook is better than that: it pins down precisely where I am.</p>
+
+      <h2>The demo</h2>
+      <p>The demo below is for a multi-layer perceptron (MLP). It comes from the places where I could not follow. Claude gave me the general picture, which I understood, but there were details I was not able to pin down.</p>
+      <p>I understand how training works in general. What I want to see is how the parameters actually move: how the gradient is calculated, and how it is added back to the parameters. I do not want to just say “the parameters are updated”. There are videos like that. I want a little more detail than that. I think this was my math training coming in.</p>
+      <p>After pressing very hard, I understand what weight decay, learning rate and width are. Some of these were hidden in the original answers.</p>
+      <p>The demo is a network with one hidden layer of 6 neurons that learns addition mod 5. You can move through one training step stage by stage and see every number change.</p>
+      <p class="demo-link"><a href="../demos/mlp-training-step-by-step.html">Open the demo on its own page →</a></p>
+    </article>
+    <iframe class="demo" id="mlp-demo" src="../demos/mlp-training-step-by-step.html" title="Interactive demo: one training step of a small MLP, by hand" loading="lazy"></iframe>
+    <p class="back post-end"><a href="../">← All posts</a></p>
+  </main>
+  <script>
+    // Keep the embedded demo as tall as its content, so the page has one scrollbar.
+    (function () {
+      var f = document.getElementById("mlp-demo");
+      function fit() {
+        try { f.style.height = f.contentDocument.documentElement.scrollHeight + "px"; } catch (e) {}
+      }
+      f.addEventListener("load", function () {
+        fit();
+        try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {}
+      });
+    })();
+  </script>
+</body>
+</html>

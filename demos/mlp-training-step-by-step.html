@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLP training step by step</title>
+<meta name="claude:search" content="An interactive walk through one training step of a tiny one-hidden-layer neural network learning addition modulo 5. You advance stage by stage through the forward pass, the loss, the backward pass and the parameter update, and see every number in the weight matrices change. Also runs whole epochs and plots loss and accuracy on training and held-out pairs. A gradient descent and backpropagation explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a worksheet. Controls on top, parameters and the current computation side by side, the 25-pair table and progress below. */
+:root{
+  --bg:#f3f5f8; --surface:#ffffff; --ink:#17212b; --muted:#5a6978; --line:#d4dbe3;
+  --accent:#2a55c8; --pos:37,99,235; --neg:200,92,30; --good:#1c7f46; --bad:#bf352d; --mark:#e0a100;
+  --display:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f151b; --surface:#172029; --ink:#e6edf3; --muted:#93a2b2; --line:#2a3642;
+    --accent:#86a8ff; --pos:110,160,255; --neg:240,150,90; --good:#4cc38a; --bad:#ff8076; --mark:#f2c14e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f151b; --surface:#172029; --ink:#e6edf3; --muted:#93a2b2; --line:#2a3642;
+  --accent:#86a8ff; --pos:110,160,255; --neg:240,150,90; --good:#4cc38a; --bad:#ff8076; --mark:#f2c14e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--display);font-size:15px;line-height:1.5}
+main{max-width:1180px;margin:0 auto;padding:24px 20px 56px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:26px;font-weight:600;margin:0;text-wrap:balance;letter-spacing:-0.01em}
+h2{font-size:15px;font-weight:600;margin:0;text-transform:none}
+p{margin:0}
+.lead{color:var(--muted);max-width:68ch}
+.mono,.cell,.vcell,code{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel > header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center}
+.group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button{font:inherit;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:focus-visible,input:focus-visible,.pair:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+label.slider{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+label.slider output{font-family:var(--mono);color:var(--ink);min-width:44px}
+input[type=range]{accent-color:var(--accent);width:120px}
+.stages{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.stages li{font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.stages li.done{color:var(--ink)}
+.stages li.on{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.mats{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-start}
+.mat{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mat .name{font-size:13px;color:var(--muted)}
+.mat .name b{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+table.grid{border-collapse:separate;border-spacing:2px}
+table.grid th{font:400 11px var(--mono);color:var(--muted);padding:0 2px;text-align:center}
+.cell{min-width:62px;height:44px;text-align:center;font-size:12px;border-radius:4px;border:1px solid transparent;line-height:1.2;padding:3px 2px;vertical-align:middle}
+.cell small{display:block;font-size:10px;color:var(--ink);opacity:.75;height:12px;white-space:nowrap}
+.cell.hot{border-color:var(--mark);box-shadow:inset 0 0 0 1px var(--mark)}
+.cell.dim{opacity:.38}
+.calc{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center}
+.row .lbl{font-size:13px;color:var(--muted)}
+.row .lbl b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.vec{display:flex;gap:2px;flex-wrap:wrap}
+.vcell{width:50px;height:30px;font-size:12px;border-radius:4px;display:flex;align-items:center;justify-content:center;border:1px solid transparent}
+.vcell.c{border-color:var(--good);box-shadow:inset 0 0 0 1px var(--good)}
+.row.off{opacity:.3}
+.explain{border-left:3px solid var(--accent);padding:4px 0 4px 12px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.explain .f{font-family:var(--mono);font-size:13px}
+.pairs{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}
+.pair{width:50px;height:38px;border-radius:4px;border:1px solid var(--line);font:500 13px var(--mono);text-align:center;vertical-align:middle;cursor:pointer;background:transparent}
+.pair.ok{color:var(--good)} .pair.no{color:var(--bad)}
+.pair.test{border-style:dashed;cursor:default;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(127,127,127,.14) 5px 7px)}
+.pair.cur{outline:2px solid var(--mark);outline-offset:1px}
+.legend{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);max-width:44ch}
+.stats{display:flex;gap:22px;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column}
+.stat span{font-size:12px;color:var(--muted)}
+.stat b{font:500 20px var(--mono)}
+canvas{width:100%;height:190px;display:block}
+.work{display:flex;flex-direction:column;gap:14px}
+.wblock{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.wblock.now h3{color:var(--accent)}
+.wblock h3{font-size:14px;font-weight:600;margin:0}
+.wblock p{max-width:78ch}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px 24px;align-items:start}
+.grp{min-width:0;display:flex;flex-direction:column;gap:2px}
+.grp.wide{grid-column:1/-1}
+.grp h4{margin:0;font-size:12px;font-weight:500;color:var(--muted)}
+.lines{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.7;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.node{border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:104px;flex:1 1 104px}
+.node b{font-family:var(--mono);font-weight:500;font-size:14px}
+.node span{font-size:12px;color:var(--muted)}
+.node.par{border-color:var(--accent);border-style:dashed}
+.node.par b{color:var(--accent)}
+.arrow{align-self:center;color:var(--muted);font-family:var(--mono)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px 26px}
+.fcol{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fcol h3{margin:0;font-size:13px;font-weight:600}
+.fcol h3:not(:first-child){margin-top:8px}
+.fcol .f{font-family:var(--mono);font-size:13px;overflow-x:auto;white-space:nowrap}
+.fcol p{font-size:13px;color:var(--muted)}
+.mat .upd{font:12px var(--mono);color:var(--accent)}
+.lines .res{color:var(--accent);font-weight:500}
+.lines .z{color:var(--muted)}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>One training step, by hand</h1>
+    <p class="lead">A network with one hidden layer of 6 neurons learns <span class="mono">c = a + b mod 5</span>. Of the 25 pairs, 18 are used for training and 7 are held out. Each step uses one training pair. The first panel gives the model and its formulas. Below it, move through the five stages and watch how each matrix is updated.</p>
+  </div>
+
+  <section class="panel">
+    <header><h2>The model</h2><span class="hint">dashed boxes are the parameters that training changes; everything else is computed from them</span></header>
+    <div class="flow" aria-label="Diagram of the network from input to probabilities">
+      <div class="node"><b>e<sub>a</sub>, e<sub>b</sub></b><span>input pair, each a one-hot vector in ℝ⁵</span></div>
+      <span class="arrow">→</span>
+      <div class="node par"><b>U, V, β</b><span>U, V: 6 × 5 matrices; β in ℝ⁶</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>z</b><span>what the 6 neurons receive</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>h = ReLU(z)</b><span>the 6 neurons; negatives set to 0</span></div>
+      <span class="arrow">→</span>
+      <div class="node par"><b>W</b><span>5 × 6 matrix</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>y</b><span>5 scores, one per candidate answer</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><b>p = softmax(y)</b><span>5 probabilities; the answer is the largest</span></div>
+    </div>
+    <div class="fgrid">
+      <div class="fcol">
+        <h3>1. The function (forward pass)</h3>
+        <div class="f">z = U e<sub>a</sub> + V e<sub>b</sub> + β</div>
+        <div class="f">z<sub>j</sub> = U<sub>j,a</sub> + V<sub>j,b</sub> + β<sub>j</sub></div>
+        <div class="f">h<sub>j</sub> = max(0, z<sub>j</sub>)</div>
+        <div class="f">y<sub>k</sub> = Σ<sub>j</sub> W<sub>k,j</sub> h<sub>j</sub></div>
+        <div class="f">p<sub>k</sub> = e<sup>y<sub>k</sub></sup> / Σ<sub>k′</sub> e<sup>y<sub>k′</sub></sup></div>
+        <p>The parameters are θ = (U, V, β, W): 30 + 30 + 6 + 30 = 96 numbers. Multiplying U by a one-hot vector picks out one column, so only column a of U and column b of V are used for this pair.</p>
+      </div>
+      <div class="fcol">
+        <h3>2. The loss</h3>
+        <div class="f">ℓ = −log p<sub>c</sub> = −y<sub>c</sub> + log Σ<sub>k</sub> e<sup>y<sub>k</sub></sup></div>
+        <p>c is the correct answer, (a + b) mod 5. The loss is one real number, small when the correct answer has high probability.</p>
+        <h3>3. The gradient (backward pass)</h3>
+        <div class="f">δ = ∂ℓ/∂y = p − e<sub>c</sub></div>
+        <div class="f">∂ℓ/∂W = δ hᵀ &nbsp;(entry k,j: δ<sub>k</sub> h<sub>j</sub>)</div>
+        <div class="f">g = ∂ℓ/∂z = (Wᵀδ) ⊙ 1[z &gt; 0]</div>
+        <div class="f">∂ℓ/∂U = g e<sub>a</sub>ᵀ &nbsp;(column a is g, rest 0)</div>
+        <div class="f">∂ℓ/∂V = g e<sub>b</sub>ᵀ &nbsp;(column b is g, rest 0)</div>
+        <div class="f">∂ℓ/∂β = g</div>
+      </div>
+      <div class="fcol">
+        <h3>4. The update</h3>
+        <div class="f">W ← (1 − ηλ) W − η δ hᵀ</div>
+        <div class="f">U ← (1 − ηλ) U − η g e<sub>a</sub>ᵀ</div>
+        <div class="f">V ← (1 − ηλ) V − η g e<sub>b</sub>ᵀ</div>
+        <div class="f">β ← (1 − ηλ) β − η g</div>
+        <p>Each gradient has the same shape as its parameter, so the update is entry by entry: new entry = old entry − η × its derivative. η is the step size. With weight decay λ &gt; 0 every entry is first multiplied by 1 − ηλ.</p>
+        <p>Then the next training pair is taken and the four parts repeat with the new parameters.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-label="Controls">
+    <div class="controls">
+      <div class="group">
+        <button id="back" type="button">Back</button>
+        <button id="next" type="button" class="primary">Next stage</button>
+        <ol class="stages" id="stages"></ol>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="group">
+        <button id="ep1" type="button">Run 1 epoch</button>
+        <button id="ep50" type="button">Run 50 epochs</button>
+        <button id="reset" type="button">New random start</button>
+      </div>
+      <label class="slider" for="eta">Step size η <input id="eta" type="range" min="0.01" max="0.5" step="0.01" value="0.1"><output id="etaOut">0.10</output></label>
+      <label class="slider" for="lam">Weight decay λ <input id="lam" type="range" min="0" max="0.05" step="0.005" value="0"><output id="lamOut">0.000</output></label>
+    </div>
+    <p class="hint" id="where"></p>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <header><h2>Parameters θ</h2><span class="hint">blue positive, orange negative; amber frame: touched by this step</span></header>
+      <div class="mats" id="mats"></div>
+    </section>
+
+    <section class="panel">
+      <header><h2 id="calcTitle">This step</h2></header>
+      <div class="explain" id="explain"></div>
+      <div class="calc" id="calc"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <header><h2>The calculation written out</h2><span class="hint">every number of this step; it grows as you move through the stages</span></header>
+    <div class="work" id="work"></div>
+  </section>
+
+  <div class="cols">
+    <section class="panel">
+      <header><h2>What the network answers for every pair</h2><span class="hint">click a training pair to use it next</span></header>
+      <div class="pairs">
+        <div class="scroll"><table class="grid" id="pairs"></table></div>
+        <div class="legend">
+          <span>Each cell shows the predicted <span class="mono">c</span> for row <span class="mono">a</span>, column <span class="mono">b</span>. Green is correct, red is wrong.</span>
+          <span>Dashed, hatched cells are the 7 held-out pairs. The network is never trained on them.</span>
+          <span>The amber outline is the pair used in the current step.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <header><h2>Progress</h2><span class="hint">one point per epoch (18 steps)</span></header>
+      <div class="stats">
+        <div class="stat"><span>Steps taken</span><b id="sSteps">0</b></div>
+        <div class="stat"><span>Training loss</span><b id="sLoss">0</b></div>
+        <div class="stat"><span>Training accuracy</span><b id="sTr">0</b></div>
+        <div class="stat"><span>Held-out accuracy</span><b id="sTe">0</b></div>
+      </div>
+      <canvas id="chart" width="900" height="380" role="img" aria-label="Training loss, training accuracy and held-out accuracy per epoch"></canvas>
+      <div class="key"><span><i id="kLoss"></i>training loss (scaled to its starting value)</span><span><i id="kTr"></i>training accuracy</span><span><i id="kTe"></i>held-out accuracy</span></div>
+      <p class="hint">A network this small memorizes the 18 training pairs and stays wrong on the held-out ones. Fitting the training data and generalizing are different events.</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+var N=5, M=6, NTRAIN=18;
+var STAGES=["Input","Forward","Loss","Backward","Update"];
+var seed=7, S={};
+
+function rng(s){s=s>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function clone(th){return {U:th.U.map(function(r){return r.slice();}),V:th.V.map(function(r){return r.slice();}),W:th.W.map(function(r){return r.slice();}),be:th.be.slice()};}
+
+function init(){
+  var r=rng(seed);
+  function g(){var u=0;for(var i=0;i<6;i++)u+=r();return (u-3)*0.7;}
+  function mat(a,b){var o=[];for(var i=0;i<a;i++){var row=[];for(var j=0;j<b;j++)row.push(g()*0.6);o.push(row);}return o;}
+  var th={U:mat(M,N),V:mat(M,N),W:mat(N,M),be:[]};
+  for(var j=0;j<M;j++)th.be.push(0);
+  var r2=rng(12345), pairs=[];
+  for(var a=0;a<N;a++)for(var b=0;b<N;b++)pairs.push([a,b]);
+  for(var i=pairs.length-1;i>0;i--){var k=Math.floor(r2()*(i+1));var t=pairs[i];pairs[i]=pairs[k];pairs[k]=t;}
+  var D=pairs.slice(0,NTRAIN).sort(function(x,y){return x[0]*N+x[1]-(y[0]*N+y[1]);});
+  var T=pairs.slice(NTRAIN);
+  S={th:th,prev:null,D:D,T:T,idx:0,stage:0,steps:0,hist:[]};
+  S.cur=compute(S.th,D[0][0],D[0][1]);
+  record();
+}
+
+function forward(th,a,b){
+  var z=[],h=[],y=[],p=[],j,k;
+  for(j=0;j<M;j++){z.push(th.U[j][a]+th.V[j][b]+th.be[j]);h.push(Math.max(0,z[j]));}
+  for(k=0;k<N;k++){var s=0;for(j=0;j<M;j++)s+=th.W[k][j]*h[j];y.push(s);}
+  var mx=Math.max.apply(null,y),e=y.map(function(v){return Math.exp(v-mx);}),sum=e.reduce(function(x,v){return x+v;},0);
+  for(k=0;k<N;k++)p.push(e[k]/sum);
+  return {z:z,h:h,y:y,p:p};
+}
+function compute(th,a,b){
+  var c=(a+b)%N,f=forward(th,a,b),j,k;
+  var delta=f.p.map(function(v,k){return v-(k===c?1:0);});
+  var wt=[],g=[];
+  for(j=0;j<M;j++){var s=0;for(k=0;k<N;k++)s+=th.W[k][j]*delta[k];wt.push(s);g.push(f.z[j]>0?s:0);}
+  return {a:a,b:b,c:c,z:f.z,h:f.h,y:f.y,p:f.p,loss:-Math.log(f.p[c]),delta:delta,wt:wt,g:g};
+}
+function apply(th,cur,eta,lam){
+  var d=1-eta*lam,j,k,x;
+  for(k=0;k<N;k++)for(j=0;j<M;j++)th.W[k][j]=d*th.W[k][j]-eta*cur.delta[k]*cur.h[j];
+  for(j=0;j<M;j++){
+    for(x=0;x<N;x++){th.U[j][x]*=d;th.V[j][x]*=d;}
+    th.U[j][cur.a]-=eta*cur.g[j];th.V[j][cur.b]-=eta*cur.g[j];
+    th.be[j]=d*th.be[j]-eta*cur.g[j];
+  }
+}
+function predict(th,a,b){var p=forward(th,a,b).p;return p.indexOf(Math.max.apply(null,p));}
+function metrics(){
+  var loss=0,tr=0,te=0;
+  S.D.forEach(function(q){var f=forward(S.th,q[0],q[1]),c=(q[0]+q[1])%N;loss-=Math.log(f.p[c]);if(f.p.indexOf(Math.max.apply(null,f.p))===c)tr++;});
+  S.T.forEach(function(q){if(predict(S.th,q[0],q[1])===(q[0]+q[1])%N)te++;});
+  return {loss:loss/S.D.length,tr:tr/S.D.length,te:te/S.T.length};
+}
+function record(){var m=metrics();S.hist.push(m);}
+function eta(){return parseFloat(document.getElementById("eta").value);}
+function lam(){return parseFloat(document.getElementById("lam").value);}
+
+/* ---- stepping ---- */
+function next(){
+  if(S.stage<3){S.stage++;}
+  else if(S.stage===3){S.prev=clone(S.th);apply(S.th,S.cur,eta(),lam());S.steps++;S.stage=4;if(S.steps%S.D.length===0)record();}
+  else{S.idx=(S.idx+1)%S.D.length;S.prev=null;S.stage=0;S.cur=compute(S.th,S.D[S.idx][0],S.D[S.idx][1]);}
+  render();
+}
+function back(){
+  if(S.stage===0)return;
+  if(S.stage===4){if(S.steps%S.D.length===0)S.hist.pop();S.th=S.prev;S.prev=null;S.steps--;}
+  S.stage--;render();
+}
+function run(epochs){
+  if(S.stage===4){S.idx=(S.idx+1)%S.D.length;}
+  var e=eta(),l=lam(),n=epochs*S.D.length;
+  for(var i=0;i<n;i++){
+    var q=S.D[S.idx];apply(S.th,compute(S.th,q[0],q[1]),e,l);S.steps++;
+    if(S.steps%S.D.length===0)record();
+    S.idx=(S.idx+1)%S.D.length;
+  }
+  S.prev=null;S.stage=0;S.cur=compute(S.th,S.D[S.idx][0],S.D[S.idx][1]);render();
+}
+function choose(i){S.idx=i;if(S.stage===4){}S.prev=null;S.stage=0;S.cur=compute(S.th,S.D[i][0],S.D[i][1]);render();}
+
+/* ---- drawing ---- */
+function fmt(v,d){var s=v.toFixed(d===undefined?2:d);return (s==="-0.00"||s==="-0.000")?s.slice(1):s;}
+function sg(v){return (v>=0?"+":"−")+Math.abs(v).toFixed(3);}
+function shade(v,scale){var a=Math.min(Math.abs(v)/scale,1)*0.55;return "rgba(var("+(v>=0?"--pos":"--neg")+"),"+a.toFixed(3)+")";}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;}
+
+function matrix(title,sub,rows,cols,get,rowLab,colLab,hot,note,upd){
+  var box=el("div","mat");
+  box.appendChild(el("div","name","<b>"+title+"</b> "+sub));
+  if(upd)box.appendChild(el("div","upd",upd));
+  var sc=el("div","scroll"),t=el("table","grid"),tr=el("tr");
+  tr.appendChild(el("th"));
+  for(var x=0;x<cols;x++)tr.appendChild(el("th","",colLab(x)));
+  t.appendChild(tr);
+  for(var i=0;i<rows;i++){
+    tr=el("tr");tr.appendChild(el("th","",rowLab(i)));
+    for(x=0;x<cols;x++){
+      var v=get(i,x),td=el("td","cell"+(hot(i,x)?" hot":""));
+      td.style.background=shade(v,1.6);
+      td.innerHTML=fmt(v)+"<small>"+(note(i,x)||"")+"</small>";
+      tr.appendChild(td);
+    }
+    t.appendChild(tr);
+  }
+  sc.appendChild(t);box.appendChild(sc);return box;
+}
+
+function renderMats(){
+  var c=S.cur,st=S.stage,th=S.th,pv=S.prev,box=document.getElementById("mats");box.innerHTML="";
+  var useHot=st>=1;
+  function noteFor(grad,newv,oldv,active){
+    if(!active)return "";
+    if(st===3)return "∇"+sg(grad);
+    if(st===4)return "Δ"+sg(newv-oldv);
+    return "";
+  }
+  box.appendChild(matrix("U","6 × 5, reads a",M,N,function(j,x){return th.U[j][x];},
+    function(j){return "j="+(j+1);},function(x){return "a="+x;},
+    function(j,x){return useHot&&x===c.a;},
+    function(j,x){return noteFor(c.g[j],th.U[j][x],pv?pv.U[j][x]:0,x===c.a);},"update: U ← U − η g e<sub>a</sub>ᵀ"));
+  box.appendChild(matrix("V","6 × 5, reads b",M,N,function(j,x){return th.V[j][x];},
+    function(j){return "j="+(j+1);},function(x){return "b="+x;},
+    function(j,x){return useHot&&x===c.b;},
+    function(j,x){return noteFor(c.g[j],th.V[j][x],pv?pv.V[j][x]:0,x===c.b);},"update: V ← V − η g e<sub>b</sub>ᵀ"));
+  box.appendChild(matrix("β","bias",M,1,function(j){return th.be[j];},
+    function(j){return "j="+(j+1);},function(){return "";},
+    function(){return st>=3;},
+    function(j){return noteFor(c.g[j],th.be[j],pv?pv.be[j]:0,true);},"β ← β − η g"));
+  box.appendChild(matrix("W","5 × 6, neurons to scores",N,M,function(k,j){return th.W[k][j];},
+    function(k){return "c="+k;},function(j){return "j="+(j+1);},
+    function(k,j){return st>=3&&c.h[j]>0;},
+    function(k,j){return noteFor(c.delta[k]*c.h[j],th.W[k][j],pv?pv.W[k][j]:0,st>=3);},"update: W ← W − η δ hᵀ"));
+}
+
+function vecRow(label,desc,vals,opt){
+  opt=opt||{};
+  var r=el("div","row"+(opt.off?" off":""));
+  r.appendChild(el("div","lbl","<b>"+label+"</b><br>"+desc));
+  var v=el("div","vec");
+  vals.forEach(function(x,i){
+    var d=el("div","vcell"+(opt.c===i?" c":""),opt.off?"·":fmt(x,opt.d||2));
+    if(!opt.off)d.style.background=shade(x,opt.scale||1.6);
+    v.appendChild(d);
+  });
+  r.appendChild(v);return r;
+}
+function renderCalc(){
+  var c=S.cur,st=S.stage,box=document.getElementById("calc");box.innerHTML="";
+  document.getElementById("calcTitle").textContent="This step: pair a = "+c.a+", b = "+c.b+", correct answer c = "+c.c;
+  box.appendChild(vecRow("z","into neurons",c.z,{off:st<1}));
+  box.appendChild(vecRow("h","after ReLU",c.h,{off:st<1}));
+  box.appendChild(vecRow("y","scores",c.y,{off:st<1,c:c.c,scale:3}));
+  box.appendChild(vecRow("p","probabilities",c.p,{off:st<1,c:c.c,scale:1}));
+  box.appendChild(vecRow("δ","p − e<sub>c</sub>",c.delta,{off:st<3,c:c.c,scale:1}));
+  box.appendChild(vecRow("Wᵀδ","back to neurons",c.wt,{off:st<3,scale:1}));
+  box.appendChild(vecRow("g","zero where z ≤ 0",c.g,{off:st<3,scale:1}));
+}
+function renderExplain(){
+  var c=S.cur,st=S.stage,e=eta(),l=lam(),h="";
+  var j0=0;for(var j=0;j<M;j++){if(c.z[j]>0){j0=j;break;}}
+  if(st===0){
+    h="<p><b>Input.</b> The pair is fixed data. As a one-hot vector, a = "+c.a+" selects column "+c.a+" of U and b = "+c.b+" selects column "+c.b+" of V.</p>"+
+      "<p class='f'>e<sub>a</sub> = e<sub>"+c.a+"</sub>, &nbsp; e<sub>b</sub> = e<sub>"+c.b+"</sub>, &nbsp; target c = ("+c.a+" + "+c.b+") mod 5 = "+c.c+"</p>";
+  }else if(st===1){
+    h="<p><b>Forward pass.</b> Each neuron adds one entry of U, one of V and its bias, then ReLU sets negatives to zero. W turns the six neurons into five scores, and softmax turns scores into probabilities.</p>"+
+      "<p class='f'>z<sub>"+(j0+1)+"</sub> = U<sub>"+(j0+1)+","+c.a+"</sub> + V<sub>"+(j0+1)+","+c.b+"</sub> + β<sub>"+(j0+1)+"</sub> = "+fmt(S.th.U[j0][c.a])+" + "+fmt(S.th.V[j0][c.b])+" + "+fmt(S.th.be[j0])+" = "+fmt(c.z[j0])+"</p>"+
+      "<p class='f'>h = ReLU(z), &nbsp; y = W h, &nbsp; p = softmax(y)</p>"+
+      "<p>The network's answer is "+c.p.indexOf(Math.max.apply(null,c.p))+" (largest probability). The green frame marks the correct answer "+c.c+".</p>";
+  }else if(st===2){
+    h="<p><b>Loss.</b> One number measuring the error on this pair: minus the logarithm of the probability given to the correct answer.</p>"+
+      "<p class='f'>ℓ = −log p<sub>"+c.c+"</sub> = −log "+fmt(c.p[c.c],3)+" = "+fmt(c.loss,3)+"</p>"+
+      "<p>It is near 0 when p<sub>"+c.c+"</sub> is near 1 and large when the network is confidently wrong.</p>";
+  }else if(st===3){
+    h="<p><b>Backward pass.</b> How ℓ changes with each parameter, by the chain rule from the output back. The small ∇ under a cell is that derivative.</p>"+
+      "<p class='f'>δ = p − e<sub>c</sub> &nbsp; (the error in the scores)</p>"+
+      "<p class='f'>∂ℓ/∂W = δ hᵀ, &nbsp; g = (Wᵀδ) ⊙ 1[z &gt; 0]</p>"+
+      "<p class='f'>∂ℓ/∂U = g in column a = "+c.a+" only; &nbsp; ∂ℓ/∂V = g in column b = "+c.b+" only; &nbsp; ∂ℓ/∂β = g</p>"+
+      "<p>Neurons that were off (z ≤ 0) get g = 0, and columns of W for those neurons get no gradient.</p>";
+  }else{
+    h="<p><b>Update.</b> Every parameter moves a small step against its derivative. The small Δ under a cell is the change just made.</p>"+
+      "<p class='f'>θ ← (1 − ηλ) θ − η ∇ℓ &nbsp; with η = "+e.toFixed(2)+", λ = "+l.toFixed(3)+"</p>"+
+      "<p>In U only column "+c.a+" moved, and in V only column "+c.b+". "+(l>0?"Weight decay also shrank every entry by the factor "+(1-e*l).toFixed(4)+".":"With λ = 0 all other entries of U and V are exactly as before.")+"</p>"+
+      "<p>Row "+c.c+" of W moved towards h, raising the score of the correct answer; the other rows moved away.</p>";
+  }
+  document.getElementById("explain").innerHTML=h;
+}
+function n3(v){var t=v.toFixed(3);if(t==="-0.000")t="0.000";return v<0?"("+t.replace("-","−")+")":t;}
+function r3(v){var t=v.toFixed(3);if(t==="-0.000")t="0.000";return "<span class='res'>"+t.replace("-","−")+"</span>";}
+function block(i,title,intro,groups){
+  var g=(groups||[]).filter(function(x){return x.lines.length;}).map(function(x){
+    return "<div class='grp"+(x.wide?" wide":"")+"'><h4>"+x.t+"</h4><div class='lines'>"+x.lines.map(function(l){return "<div>"+l+"</div>";}).join("")+"</div></div>";}).join("");
+  return "<div class='wblock"+(i===S.stage?" now":"")+"'><h3>"+title+"</h3>"+(intro?"<p>"+intro+"</p>":"")+(g?"<div class='groups'>"+g+"</div>":"")+"</div>";
+}
+function renderWork(){
+  var c=S.cur,st=S.stage,th=S.prev||S.th,e=eta(),l=lam(),d=1-e*l,out="",L,j,k;
+  var act=[];for(j=0;j<M;j++)if(c.h[j]>0)act.push(j);
+  out+=block(0,"1. Input","The pair (a, b) = ("+c.a+", "+c.b+") is data and never changes. Its target is c = ("+c.a+" + "+c.b+") mod 5 = "+c.c+". The numbers below use the parameters as they are before this step.",[]);
+  if(st>=1){
+    var G=[],L=[];
+    for(j=0;j<M;j++)L.push("z<sub>"+(j+1)+"</sub> = U<sub>"+(j+1)+","+c.a+"</sub> + V<sub>"+(j+1)+","+c.b+"</sub> + β<sub>"+(j+1)+"</sub> = "+n3(th.U[j][c.a])+" + "+n3(th.V[j][c.b])+" + "+n3(th.be[j])+" = "+r3(c.z[j]));
+    G.push({t:"z = U e<sub>a</sub> + V e<sub>b</sub> + β &nbsp; (column "+c.a+" of U, column "+c.b+" of V)",lines:L});L=[];
+    for(j=0;j<M;j++)L.push("h<sub>"+(j+1)+"</sub> = max(0, "+n3(c.z[j])+") = "+r3(c.h[j])+(c.h[j]>0?"":" <span class='z'>neuron off</span>"));
+    G.push({t:"h = ReLU(z)",lines:L});L=[];
+    for(k=0;k<N;k++)L.push("y<sub>"+k+"</sub> = Σ<sub>j</sub> W<sub>"+k+",j</sub> h<sub>j</sub> = "+(act.length?act.map(function(j){return n3(th.W[k][j])+"·"+n3(c.h[j]);}).join(" + "):"0")+" = "+r3(c.y[k]));
+    var ex=c.y.map(function(v){return Math.exp(v);}),sum=ex.reduce(function(x,v){return x+v;},0);
+    G.push({t:"y = W h &nbsp; (row k of W times h)",lines:L,wide:true});L=[];
+    for(k=0;k<N;k++)L.push("e<sup>y<sub>"+k+"</sub></sup> = e<sup>"+c.y[k].toFixed(3)+"</sup> = "+r3(ex[k]));
+    L.push("sum = "+ex.map(function(v){return v.toFixed(3);}).join(" + ")+" = "+r3(sum));
+    G.push({t:"exponentials of the scores",lines:L});L=[];
+    for(k=0;k<N;k++)L.push("p<sub>"+k+"</sub> = "+ex[k].toFixed(3)+" / "+sum.toFixed(3)+" = "+r3(c.p[k])+(k===c.c?" <span class='z'>correct answer</span>":""));
+    out+=block(1,"2. Forward pass","Neurons that are off (h = 0) contribute nothing to the scores, so they are left out of the sums for y.",G.concat([{t:"p = softmax(y)",lines:L}]));
+  }
+  if(st>=2){
+    L=["ℓ = −log p<sub>"+c.c+"</sub> = −log("+c.p[c.c].toFixed(3)+") = "+r3(c.loss),
+       "equivalently ℓ = −y<sub>"+c.c+"</sub> + log(sum) = "+n3(-c.y[c.c])+" + "+n3(Math.log(c.y.reduce(function(x,v){return x+Math.exp(v);},0)))+" = "+r3(c.loss)];
+    out+=block(2,"3. Loss","One real number for this pair. The second form, ℓ = −y<sub>c</sub> + log Σ<sub>k</sub> e<sup>y<sub>k</sub></sup>, is the one that is differentiated next.",[{t:"ℓ = −log p<sub>c</sub>",lines:L,wide:true}]);
+  }
+  if(st>=3){
+    G=[];L=[];
+    for(k=0;k<N;k++)L.push("δ<sub>"+k+"</sub> = ∂ℓ/∂y<sub>"+k+"</sub> = p<sub>"+k+"</sub> − "+(k===c.c?"1":"0")+" = "+c.p[k].toFixed(3)+" − "+(k===c.c?"1":"0")+" = "+r3(c.delta[k]));
+    G.push({t:"δ = p − e<sub>c</sub>",lines:L});L=[];
+    for(j=0;j<M;j++)L.push("(Wᵀδ)<sub>"+(j+1)+"</sub> = Σ<sub>k</sub> W<sub>k,"+(j+1)+"</sub> δ<sub>k</sub> = "+c.delta.map(function(dv,k){return n3(th.W[k][j])+"·"+n3(dv);}).join(" + ")+" = "+r3(c.wt[j]));
+    var Lw=L;L=[];
+    for(j=0;j<M;j++)L.push("g<sub>"+(j+1)+"</sub> = "+n3(c.wt[j])+" × "+(c.z[j]>0?"1":"0")+" = "+r3(c.g[j])+(c.z[j]>0?"":" <span class='z'>z ≤ 0, no signal</span>"));
+    G.push({t:"g = (Wᵀδ) ⊙ 1[z &gt; 0]",lines:L});
+    G.push({t:"Wᵀδ &nbsp; (column j of W times δ): the error sent back to neuron j",lines:Lw,wide:true});L=[];
+    for(k=0;k<N;k++)act.forEach(function(j){L.push("∂ℓ/∂W<sub>"+k+","+(j+1)+"</sub> = δ<sub>"+k+"</sub> h<sub>"+(j+1)+"</sub> = "+n3(c.delta[k])+"·"+n3(c.h[j])+" = "+r3(c.delta[k]*c.h[j]));});
+    G.push({t:"∂ℓ/∂W = δ hᵀ &nbsp; (neurons that are on)",lines:L});L=[];
+    for(j=0;j<M;j++)L.push("∂ℓ/∂U<sub>"+(j+1)+","+c.a+"</sub> = ∂ℓ/∂V<sub>"+(j+1)+","+c.b+"</sub> = ∂ℓ/∂β<sub>"+(j+1)+"</sub> = g<sub>"+(j+1)+"</sub> = "+r3(c.g[j]));
+    out+=block(3,"4. Backward pass: the gradient","Chain rule, from the output back. Since ℓ = −y<sub>c</sub> + log Σ e<sup>y<sub>k</sub></sup>, its derivative in y<sub>k</sub> is p<sub>k</sub> minus 1 for the correct k. Then y = W h gives the derivative in W and in h; ReLU passes the signal only where z &gt; 0; and z = U e<sub>a</sub> + V e<sub>b</sub> + β gives the rest. Every derivative not listed is exactly 0: the other columns of U and V, and the columns of W for neurons that are off.",G.concat([{t:"∂ℓ/∂U (column "+c.a+"), ∂ℓ/∂V (column "+c.b+"), ∂ℓ/∂β: all equal to g",lines:L}]));
+  }
+  if(st>=4){
+    var nw=S.th;G=[];L=[];
+    var pre=l>0?d.toFixed(4)+"·":"";
+    function line(name,o,g,nv){return name+" ← "+pre+n3(o)+" − "+e.toFixed(2)+"·"+n3(g)+" = "+r3(nv);}
+    for(j=0;j<M;j++)L.push(line("U<sub>"+(j+1)+","+c.a+"</sub>",th.U[j][c.a],c.g[j],nw.U[j][c.a]));
+    G.push({t:"U ← U − η g e<sub>a</sub>ᵀ &nbsp; (column "+c.a+")",lines:L});L=[];
+    for(j=0;j<M;j++)L.push(line("V<sub>"+(j+1)+","+c.b+"</sub>",th.V[j][c.b],c.g[j],nw.V[j][c.b]));
+    G.push({t:"V ← V − η g e<sub>b</sub>ᵀ &nbsp; (column "+c.b+")",lines:L});L=[];
+    for(j=0;j<M;j++)L.push(line("β<sub>"+(j+1)+"</sub>",th.be[j],c.g[j],nw.be[j]));
+    G.push({t:"β ← β − η g",lines:L});L=[];
+    for(k=0;k<N;k++)act.forEach(function(j){L.push(line("W<sub>"+k+","+(j+1)+"</sub>",th.W[k][j],c.delta[k]*c.h[j],nw.W[k][j]));});
+    G.push({t:"W ← W − η δ hᵀ &nbsp; (neurons that are on)",lines:L});L=[];
+    var f2=forward(nw,c.a,c.b);
+    L.push("check: p<sub>"+c.c+"</sub> for this pair was "+c.p[c.c].toFixed(3)+", now "+r3(f2.p[c.c]));
+    L.push("check: ℓ for this pair was "+c.loss.toFixed(3)+", now "+r3(-Math.log(f2.p[c.c])));
+    out+=block(4,"5. Update: putting the gradient back into the parameters","Each parameter is replaced by new = "+(l>0?"(1 − ηλ)·old":"old")+" − η · (its derivative), with η = "+e.toFixed(2)+(l>0?" and 1 − ηλ = "+d.toFixed(4)+". Parameters with derivative 0 are only multiplied by "+d.toFixed(4)+".":". Parameters with derivative 0 keep their value.")+" The last two lines run the forward pass again with the new parameters: the probability of the correct answer has gone up and the loss down, for this pair.",G.concat([{t:"forward pass again with the new parameters",lines:L}]));
+  }
+  document.getElementById("work").innerHTML=out;
+}
+function renderStages(){
+  var ol=document.getElementById("stages");ol.innerHTML="";
+  STAGES.forEach(function(s,i){ol.appendChild(el("li",i===S.stage?"on":(i<S.stage?"done":""),(i+1)+". "+s));});
+  document.getElementById("next").textContent=S.stage===4?"Next pair":(S.stage===3?"Apply update":"Next stage");
+  document.getElementById("back").disabled=S.stage===0;
+  var ep=Math.floor(S.steps/S.D.length);
+  document.getElementById("where").textContent="Epoch "+(ep+1)+", training pair "+(S.idx+1)+" of "+S.D.length+". Arrow keys also move between stages.";
+}
+function renderPairs(){
+  var t=document.getElementById("pairs");t.innerHTML="";
+  var tr=el("tr");tr.appendChild(el("th"));
+  for(var b=0;b<N;b++)tr.appendChild(el("th","","b="+b));
+  t.appendChild(tr);
+  for(var a=0;a<N;a++){
+    tr=el("tr");tr.appendChild(el("th","","a="+a));
+    for(b=0;b<N;b++){
+      var pr=predict(S.th,a,b),ok=pr===(a+b)%N,di=-1;
+      S.D.forEach(function(q,i){if(q[0]===a&&q[1]===b)di=i;});
+      var td=el("td"),cls="pair "+(ok?"ok":"no")+(di<0?" test":"")+(a===S.cur.a&&b===S.cur.b?" cur":"");
+      var bt=el(di<0?"div":"button",cls,String(pr));
+      if(di>=0){bt.type="button";bt.setAttribute("aria-label","Use pair a="+a+", b="+b+"; predicted "+pr+(ok?", correct":", wrong"));(function(i){bt.addEventListener("click",function(){choose(i);});})(di);}
+      else{bt.style.display="flex";bt.style.alignItems="center";bt.style.justifyContent="center";}
+      td.appendChild(bt);tr.appendChild(td);
+    }
+    t.appendChild(tr);
+  }
+}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function renderChart(){
+  var m=metrics();
+  document.getElementById("sSteps").textContent=S.steps;
+  document.getElementById("sLoss").textContent=m.loss.toFixed(3);
+  document.getElementById("sTr").textContent=Math.round(m.tr*100)+"%";
+  document.getElementById("sTe").textContent=Math.round(m.te*100)+"%";
+  var cv=document.getElementById("chart"),x=cv.getContext("2d"),W=cv.width,H=cv.height;
+  var L=54,R=14,T=14,B=40,pw=W-L-R,ph=H-T-B;
+  var ink=css("--ink"),muted=css("--muted"),line=css("--line"),cL=css("--accent"),cTr=css("--good"),cTe=css("--bad");
+  document.getElementById("kLoss").style.background=cL;document.getElementById("kTr").style.background=cTr;document.getElementById("kTe").style.background=cTe;
+  x.clearRect(0,0,W,H);x.font="22px IBM Plex Mono, monospace";x.fillStyle=muted;x.strokeStyle=line;x.lineWidth=1;
+  [0,0.5,1].forEach(function(v){var y=T+ph*(1-v);x.beginPath();x.moveTo(L,y);x.lineTo(W-R,y);x.stroke();x.textAlign="right";x.fillText(v===0.5?"0.5":String(v),L-8,y+7);});
+  var n=S.hist.length,last=Math.max(n-1,1);
+  x.textAlign="left";x.fillText("0",L,H-10);x.textAlign="right";x.fillText(String(n-1)+" epochs",W-R,H-10);
+  var l0=S.hist[0].loss||1;
+  function px(i){return L+pw*(i/last);}
+  function draw(col,f){
+    x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;x.beginPath();
+    S.hist.forEach(function(hh,i){var v=Math.max(0,Math.min(1,f(hh))),yy=T+ph*(1-v);if(i===0)x.moveTo(px(i),yy);else x.lineTo(px(i),yy);});
+    x.stroke();
+    var e=S.hist[n-1],v=Math.max(0,Math.min(1,f(e)));x.beginPath();x.arc(px(n-1),T+ph*(1-v),5,0,6.3);x.fill();
+  }
+  draw(cL,function(hh){return hh.loss/l0;});
+  draw(cTe,function(hh){return hh.te;});
+  draw(cTr,function(hh){return hh.tr;});
+}
+function render(){renderStages();renderMats();renderExplain();renderCalc();renderWork();renderPairs();renderChart();}
+
+/* ---- wiring ---- */
+document.getElementById("next").addEventListener("click",next);
+document.getElementById("back").addEventListener("click",back);
+document.getElementById("ep1").addEventListener("click",function(){run(1);});
+document.getElementById("ep50").addEventListener("click",function(){run(50);});
+document.getElementById("reset").addEventListener("click",function(){seed+=1;init();render();});
+document.getElementById("eta").addEventListener("input",function(){document.getElementById("etaOut").textContent=eta().toFixed(2);if(S.stage===4)renderExplain();});
+document.getElementById("lam").addEventListener("input",function(){document.getElementById("lamOut").textContent=lam().toFixed(3);});
+document.addEventListener("keydown",function(ev){
+  if(ev.target&&ev.target.tagName==="INPUT")return;
+  if(ev.key==="ArrowRight"){ev.preventDefault();next();}
+  else if(ev.key==="ArrowLeft"){ev.preventDefault();back();}
+});
+if(window.matchMedia){var mq=window.matchMedia("(prefers-color-scheme: dark)");if(mq.addEventListener)mq.addEventListener("change",function(){renderChart();});}
+new MutationObserver(function(){renderChart();}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+init();render();
+})();
+</script>
+</body>
+</html>
