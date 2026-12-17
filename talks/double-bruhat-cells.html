@@ -25,6 +25,8 @@
   --amber-soft: #fbf0d9;
   --slate-soft: #f0f0f4;
   --ease: cubic-bezier(.2, .7, .2, 1);
+  /* one colour per aspect of double Bruhat cells */
+  --c-pos: #c2410c; --c-clu: #237a35; --c-poi: #1971c2; --c-fro: #6741d9; --c-emb: #a8327a;
 }
 
 * { box-sizing: border-box; }
@@ -319,12 +321,39 @@ body.mouse #nav { opacity: 1; }
   #stage { position: static; transform: none !important; box-shadow: none; height: auto; overflow: visible; }
   .slide { position: relative; height: 900px; opacity: 1; visibility: visible; page-break-after: always; break-after: page; }
   .frag { opacity: 1; transform: none; }
-  #chrome, #progress, #notes, #nav, .overlay, .hint { display: none !important; }
+  #chrome, #progress, #notes, #nav, #strip, .overlay, .hint { display: none !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 /* sources live in the notes drawer (key S), not on the slide */
 .slide > aside { display: none; }
+
+/* ---------- the aspects strip and the closing comparison ---------- */
+#strip {
+  position: absolute; top: 13px; left: 96px; right: 96px; height: 30px; z-index: 5;
+  display: flex; align-items: center; gap: 9px; font-size: 16px; line-height: 1;
+  opacity: 0; transition: opacity .4s var(--ease); pointer-events: none;
+}
+#strip.show { opacity: 1; }
+#strip .lab { display: none; color: var(--muted); font-weight: 600; margin-right: 10px; }
+#strip[data-s="1"] .lab[data-s="1"], #strip[data-s="2"] .lab[data-s="2"] { display: inline; }
+.chip {
+  padding: 5px 13px; border-radius: 999px; font-weight: 600; white-space: nowrap;
+  color: var(--a); background: #fff; border: 1.5px solid color-mix(in srgb, var(--a) 40%, white);
+  transition: background .45s var(--ease), color .45s var(--ease), border-color .45s var(--ease), transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+#strip .chip.done { background: color-mix(in srgb, var(--a) 14%, white); border-color: color-mix(in srgb, var(--a) 60%, white); }
+#strip[data-s="2"] .chip.done::before { content: "\2713\00a0"; }
+#strip .chip.on { background: var(--a); color: #fff; border-color: var(--a); transform: scale(1.07); box-shadow: 0 4px 14px color-mix(in srgb, var(--a) 35%, transparent); }
+
+table.compare { border-collapse: separate; border-spacing: 0 10px; width: 100%; }
+table.compare th { text-align: left; font-size: .92em; color: var(--blue); padding: 0 22px 2px; }
+table.compare td { padding: 12px 22px; background: color-mix(in srgb, var(--a) 7%, white); vertical-align: middle; line-height: 1.3; }
+table.compare td:first-child { width: 1%; border-radius: 14px 0 0 14px; border-left: 7px solid var(--a); padding-right: 6px; }
+table.compare td:last-child { border-radius: 0 14px 14px 0; }
+table.compare td:nth-child(2) { width: 44%; }
+table.compare .chip { display: inline-block; font-size: .78em; background: var(--a); color: #fff; border-color: var(--a); }
+table.compare .who { display: block; font-size: .72em; color: var(--muted); margin-top: 3px; }
 
 </style>
 </head>
@@ -484,7 +513,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 12 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="pos">
 <h2>Double Bruhat cells</h2>
 <p>For $u,v\in W$, define</p>
 \[G^{u,v}:=(B^+\dot uB^+)\cap(B^-\dot vB^-).\]
@@ -498,7 +527,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 13 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="clu">
 <h2>Cluster algebras: double Bruhat cells</h2>
 <p>Fomin–Zelevinsky introduced cluster algebras in part to understand the coordinate changes arising in total positivity.</p>
 <div class="flow">
@@ -518,7 +547,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 14 -->
-<section class="slide">
+<section class="slide" data-aspect="poi">
 <h2>Poisson geometry: double Bruhat cells</h2>
 <p>Equip $G$ with its standard Poisson Lie group structure.</p>
 <div class="card"><span class="label">Theorem (Kogan–Zelevinsky 2002)</span>
@@ -533,7 +562,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 15 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="fro">
 <h2>Frobenius splitting: double Bruhat cells</h2>
 <p>Let $X$ be a scheme defined over a field of characteristic $p&gt;0$. A Frobenius splitting of $X$ is an $\Ocal_X$-linear retraction from the Frobenius twisted sheaf $F_x\Ocal_X$</p>
 \[F_*\Ocal_X\longrightarrow\Ocal_X.\]
@@ -548,7 +577,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 16 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="emb">
 <h2>Equivalent Embeddings: Large Double Bruhat varieties</h2>
 <p>Let $G$ be semisimple of adjoint type and let $\overline G$ be its wonderful compactification. For $u,v\in W$, set</p>
 \[X_{u,v}=\overline{G^{u,v}},\qquad G^{u,v}=B^+\dot u B^+\cap B^-\dot v B^-.\]
@@ -566,7 +595,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 17 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="emb">
 <h2>Wonderful compactifications: Total positivity</h2>
 <p>Let $G$ be of adjoint type. Write $\overline G_{\geq 0}$ for the Hausdorff closure of $G_{\geq 0}$ in $\overline G(\mathbb R)$.</p>
 <div class="card"><span class="label">Theorem (He 2003)</span>
@@ -632,7 +661,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 21 -->
-<section class="slide">
+<section class="slide" data-aspect="">
 <h2>What should replace the double Bruhat cells of $G$?</h2>
 <div class="card"><span class="label">The naive and very “natural” answer</span>
 <p>$B$-orbits, or intersections of $B^+$-orbits with $B^-$-orbits on $G/K$.</p>
@@ -650,7 +679,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 22 -->
-<section class="slide">
+<section class="slide" data-aspect="">
 <h2>The embedding $G/K\longrightarrow G$</h2>
 <div class="card def"><span class="label">Definition</span>
 \[\iota:G/K\longrightarrow G,\qquad gK\longmapsto g\theta(g)^{-1}.\]
@@ -666,7 +695,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 23 -->
-<section class="slide">
+<section class="slide" data-aspect="">
 <h2>Double Bruhat cells on the symmetric space</h2>
 <p>For $u\in W$, define</p>
 \[\mathring S_u:=\iota^{-1}(B^+\dot uB^-\dot w^{\bullet})=\iota^{-1}(B^+\dot u\dot w^{\bullet}\theta(B^-)).\]
@@ -684,7 +713,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 24 -->
-<section class="slide">
+<section class="slide" data-aspect="poi">
 <h2>Why these are the right strata: Poisson geometry</h2>
 <p>The symmetric space $G/K$ carries a unique natural Poisson structure making it a Poisson homogeneous space.</p>
 <div class="card"><span class="label">Theorem (Evens–Lu 2006)</span>
@@ -696,7 +725,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 25 -->
-<section class="slide">
+<section class="slide" data-aspect="poi">
 <h2>Remarks on Evens-Lu 2006</h2>
 <p>Let $\widetilde G=G\times G$ and</p>
 \[\widetilde\theta(g,h)=(\theta(h),\theta(g)),\qquad\widetilde K=\widetilde G^{\widetilde\theta}.\]
@@ -713,7 +742,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 26 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="">
 <h2>The construction recovers classical double Bruhat cells</h2>
 <p>Let $G=H\times H$ with $B_G^+=B_H^+\times B_H^-$ and $B_G^-=B_H^-\times B_H^+$. We consider</p>
 \[\theta(x,y)=(y,x),\qquad K=\Delta H.\]
@@ -727,7 +756,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 27 -->
-<section class="slide">
+<section class="slide" data-aspect="pos">
 <h2>Defining totally nonnegative symmetric spaces</h2>
 <div class="card def"><span class="label">Definition (Bao 2026)</span>
 <p>We define</p>
@@ -739,7 +768,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 28 -->
-<section class="slide">
+<section class="slide" data-aspect="pos">
 <h2>Main theorem</h2>
 <div class="card" style="font-size:1.08em"><span class="label">Theorem (Bao 2026)</span>
 <p><b>Cell decomposition</b></p>
@@ -753,7 +782,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 29 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="pos">
 <h2>Remark</h2>
 <p>We assume that the involution $\theta$ commutes with the diagram involution $\tau$.</p>
 <p>This excludes the following irreducible symmetric pairs:</p>
@@ -793,7 +822,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 30 -->
-<section class="slide">
+<section class="slide" data-aspect="pos">
 <h2>In group type, the theorem becomes Lusztig's theory</h2>
 <p>Let $G=H\times H$, $K=\Delta H$, and</p>
 \[B_G^+=B_H^+\times B_H^-,\qquad B_G^-=B_H^-\times B_H^+,\qquad G/K\cong H.\]
@@ -805,7 +834,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 31 -->
-<section class="slide">
+<section class="slide" data-aspect="pos">
 <h2>A different notion of positivity on symmetric spaces</h2>
 <div class="card rem"><span class="label">Remark (Lusztig 2022)</span>
 <p>For quasi-split symmetric pairs—equivalently, in this setting, $w^{\bullet}=w_0$—Lusztig defined a notion of total positivity on $G/K$.</p>
@@ -816,10 +845,10 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 32 -->
-<section data-check="0"></section>
+<section data-aspect="" data-check="0"></section>
 
 <!-- 33 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="clu">
 <h2>Cluster structures on $SL_n/SO_n$</h2>
 <div class="card"><span class="label">Theorem (Ye 2026)</span>
 <ol>
@@ -832,7 +861,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 34 -->
-<section class="slide">
+<section class="slide" data-aspect="clu">
 <h2>Cluster structures on symmetric spaces</h2>
 <div class="card"><span class="label">Theorem (Ye 2026+)</span>
 <ol>
@@ -846,7 +875,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 35 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="clu">
 <h2>Upper cluster structures: the remaining families</h2>
 <p>Beyond Ye's results, seven families of non-Hermitian simply connected symmetric spaces remain.</p>
 <table class="families">
@@ -864,10 +893,10 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 36 -->
-<section data-check="1"></section>
+<section data-aspect="" data-check="1"></section>
 
 <!-- 37 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="fro">
 <h2>Frobenius splittings</h2>
 <div class="card"><span class="label">Theorem (Bao–Song 2026, in characteristic $p&gt;2$)</span>
 <ol>
@@ -881,7 +910,7 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 38 -->
-<section class="slide">
+<section class="slide" data-aspect="emb">
 <h2>Double Bruhat stratification</h2>
 <p>Let $X$ be an equivariant embedding of the symmetric space $G/K$. The large double Bruhat varieties are the closures in $X$ of the double Bruhat cells $\mathring S_u$.</p>
 <div class="card def"><span class="label">Definition</span>
@@ -890,10 +919,10 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 39 -->
-<section data-check="2"></section>
+<section data-aspect="" data-check="2"></section>
 
 <!-- 40 -->
-<section class="slide dense">
+<section class="slide dense" data-aspect="emb">
 <h2>Bruhat atlas on wonderful symmetric varieties</h2>
 <p><b>Remark.</b> The wonderful compactification of $\mathrm{PGL}_2/\mathrm{PO}_2$ admits no ordinary Bruhat atlas for this double Bruhat stratification. Geometrically, the strata can not be modeled locally by Richardson varieties in general.</p>
 <div class="group frag">
@@ -910,10 +939,10 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 41 -->
-<section data-check="3"></section>
+<section data-aspect="" data-check="3"></section>
 
 <!-- 42 -->
-<section class="slide">
+<section class="slide" data-aspect="emb">
 <h2>Total positivity on wonderful symmetric varieties</h2>
 <p>Let $\mathcal S$ be the double Bruhat stratification of $X$.</p>
 \[X_{\geq0}=\overline{S_{\geq0}}^{\,\mathrm{Hausdorff}}\subset X(\R),\qquad Z_{&gt;0}=X_{\geq0}\cap Z(\R)\quad (Z\in\mathcal S).\]
@@ -927,9 +956,32 @@ body.mouse #nav { opacity: 1; }
 </section>
 
 <!-- 43 -->
-<section data-check="4"></section>
+<section data-aspect="" data-check="4"></section>
 
 <!-- 44 -->
+<section class="slide dense" data-aspect="">
+<h2>Double Bruhat cells: from $G$ to $G/K$</h2>
+<table class="compare">
+<tr><th></th><th>Reductive group $G$</th><th>Symmetric space $G/K$</th></tr>
+<tr class="frag" style="--a:var(--c-pos)"><td><span class="chip">Positivity</span></td>
+<td>$G_{\geq0}=\bigsqcup G^{u,v}_{&gt;0}$, a decomposition into cells<span class="who">Lusztig 1994; Fomin–Zelevinsky 1999</span></td>
+<td>$S_{\geq0}=\bigsqcup_{u\leq w^\bullet}S_u^{&gt;0}$, with closure order the Bruhat order<span class="who">Bao 2026</span></td></tr>
+<tr class="frag" style="--a:var(--c-clu)"><td><span class="chip">Cluster algebras</span></td>
+<td>$\Ocal(G^{u,v})$ is an upper cluster algebra<span class="who">Berenstein–Fomin–Zelevinsky 2005</span></td>
+<td>$\Ocal(\mathring S_w)$ is an upper cluster algebra for non-Hermitian simply connected $G/K$<span class="who">Ye 2026, 2026+; Bao–Ye 2026+</span></td></tr>
+<tr class="frag" style="--a:var(--c-poi)"><td><span class="chip">Poisson geometry</span></td>
+<td>The $G^{u,v}$ are the $T$-leaves<span class="who">Kogan–Zelevinsky 2002</span></td>
+<td>The $\mathring S_u$ are the $T$-leaves<span class="who">Evens–Lu 2006</span></td></tr>
+<tr class="frag" style="--a:var(--c-fro)"><td><span class="chip">Frobenius splitting</span></td>
+<td>The closures of the $G^{u,v}$ are compatibly split; so are large Schubert varieties in $\overline G$<span class="who">Brion–Polo 2000</span></td>
+<td>The closures $\overline{\mathring S_u}$ and all large double Bruhat varieties are compatibly split, $p&gt;2$<span class="who">Bao–Song 2026</span></td></tr>
+<tr class="frag" style="--a:var(--c-emb)"><td><span class="chip">Embeddings</span></td>
+<td>$\overline G_{\geq0}$ has a positive Bruhat atlas and is a regular CW complex<span class="who">He 2003; He–Xie 2026</span></td>
+<td>Generalized Bruhat atlas; $X_{\geq0}$ is a regular CW complex<span class="who">Bao–Song 2026+</span></td></tr>
+</table>
+</section>
+
+<!-- 45 -->
 <section class="slide cover thanks">
 <h1>Thank you!</h1>
 </section>
@@ -964,11 +1016,12 @@ body.mouse #nav { opacity: 1; }
     var n = +sec.dataset.check;
     var html = '<h2>Testing the double Bruhat cells</h2>' +
       '<p>Which properties extend to symmetric spaces and their wonderful compactifications?</p><ul>' +
-      '<li class="done"><span class="mark">✓</span><span><b>Poisson geometry:</b> the strata $\\mathring S_u$ are the $T$-leaves.</span></li>' +
-      '<li class="done"><span class="mark">✓</span><span><b>Positivity:</b> the cells $S_u^{&gt;0}$ decompose $S_{\\geq0}$ into topological cells.</span></li>';
+      '<li class="done" style="--a:var(--c-poi)"><span class="mark">✓</span><span><b>Poisson geometry:</b> the strata $\\mathring S_u$ are the $T$-leaves.</span></li>' +
+      '<li class="done" style="--a:var(--c-pos)"><span class="mark">✓</span><span><b>Positivity:</b> the cells $S_u^{&gt;0}$ decompose $S_{\\geq0}$ into topological cells.</span></li>';
     QUESTIONS.forEach(function (q, k) {
-      if (k < n) html += '<li class="done' + (k === n - 1 ? ' fresh' : '') + '"><span class="mark">✓</span><span>' + q[1] + '</span></li>';
-      else html += '<li class="' + (k === n ? 'frag cue' : '') + '"><span class="mark">?</span><span>' + q[0] + '</span></li>';
+      var col = ' style="--a:var(--c-' + ['clu', 'fro', 'emb', 'emb'][k] + ')"';
+      if (k < n) html += '<li class="done' + (k === n - 1 ? ' fresh' : '') + '"' + col + '><span class="mark">✓</span><span>' + q[1] + '</span></li>';
+      else html += '<li class="' + (k === n ? 'frag cue' : '') + '"' + col + '><span class="mark">?</span><span>' + q[0] + '</span></li>';
     });
     sec.classList.add('slide', 'checklist');
     sec.innerHTML = html + '</ul><aside>H. Bao, Theorem 3.5; S. Evens and J.-H. Lu, 2006.</aside>';
@@ -1034,11 +1087,16 @@ body.mouse #nav { opacity: 1; }
     throwOnError: false
   });
 
+  /* ---- the five aspects of double Bruhat cells, shown as a strip above the title ---- */
+  var ASPECTS = [['pos', 'Positivity'], ['clu', 'Cluster algebras'], ['poi', 'Poisson geometry'], ['fro', 'Frobenius splitting'], ['emb', 'Embeddings']];
+
   /* ---- chrome ---- */
   stage.insertAdjacentHTML('beforeend',
     '<div id="chrome"><span class="sec" data-s="1">§1 Total positivity in reductive groups</span>' +
     '<span class="sec" data-s="2">§2 Total positivity and symmetric spaces</span><span class="num"></span></div>' +
     '<div id="progress"></div><div id="notes"></div>' +
+    '<div id="strip"><span class="lab" data-s="1">Double Bruhat cells of $G$</span><span class="lab" data-s="2">Double Bruhat cells of $G/K$</span>' +
+    ASPECTS.map(function (a) { return '<span class="chip" data-a="' + a[0] + '" style="--a:var(--c-' + a[0] + ')">' + a[1] + '</span>'; }).join('') + '</div>' +
     '<div id="toc" class="overlay"><h3>Slides</h3><ol></ol></div>' +
     '<div id="help" class="overlay"><h3>Keys</h3><table>' +
     '<tr><td><kbd>→</kbd><kbd>Space</kbd><kbd>PgDn</kbd></td><td>next step</td></tr>' +
@@ -1052,10 +1110,18 @@ body.mouse #nav { opacity: 1; }
   var chrome = document.getElementById('chrome'), progress = document.getElementById('progress');
   var notes = document.getElementById('notes'), toc = document.getElementById('toc'), help = document.getElementById('help');
 
+  var strip = document.getElementById('strip');
+  renderMathInElement(strip, { delimiters: [{ left: '$', right: '$', display: false }] });
+  var range = {};   // per section: first and last slide carrying the strip, and each aspect's last slide
   var section = 0;
   slides.forEach(function (sec, i) {
     if (sec.dataset.section) section = +sec.dataset.section;
     sec._section = section;
+    if (sec.hasAttribute('data-aspect')) {
+      var r = range[section] || (range[section] = { first: i, last: i, end: {} });
+      r.last = i;
+      if (sec.dataset.aspect) r.end[sec.dataset.aspect] = i;
+    }
     sec._frags = $('.frag', sec);
     var t = sec.querySelector('h2') || sec.querySelector('h1');
     var li = document.createElement('li');
@@ -1097,11 +1163,21 @@ body.mouse #nav { opacity: 1; }
     $('.sec', chrome).forEach(function (el) { el.classList.toggle('on', +el.dataset.s === sec._section); });
     chrome.querySelector('.num').textContent = (i + 1) + ' / ' + slides.length;
     progress.style.width = ((i + 1) / slides.length * 100) + '%';
+    var r = range[sec._section], shown = !!r && i >= r.first && i <= r.last;
+    strip.classList.toggle('show', shown);
+    if (shown) {
+      strip.dataset.s = sec._section;
+      $('.chip', strip).forEach(function (c) {
+        c.classList.toggle('on', c.dataset.a === sec.dataset.aspect);
+        c.classList.toggle('done', r.end[c.dataset.a] < i);
+      });
+    }
     var a = sec.querySelector(':scope > aside');
     notes.innerHTML = a ? '<span class="tag">Sources</span>' + a.innerHTML : '<span class="tag">Sources</span>—';
     $('li', toc).forEach(function (li, k) { li.classList.toggle('cur', k === i); });
     var h = '#' + (i + 1) + (step ? '.' + step : '');
-    if (location.hash !== h) history.replaceState(null, '', h);
+    // an embedded preview may forbid changing the address; the slides still work without it
+    try { if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
   }
   function next() { if (step < slides[cur]._frags.length) go(cur, step + 1); else if (cur < slides.length - 1) go(cur + 1, 0); }
   function prev() { if (step > 0) go(cur, step - 1); else if (cur > 0) go(cur - 1, slides[cur - 1]._frags.length); }
@@ -1117,7 +1193,7 @@ body.mouse #nav { opacity: 1; }
     else if (k === 'End') go(slides.length - 1, 0);
     else if (k === 'g' || k === 'G' || k === 'o' || k === 'O') { help.classList.remove('open'); toc.classList.toggle('open'); }
     else if (k === 's' || k === 'S' || k === 'n' || k === 'N') notes.classList.toggle('open');
-    else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
+    else if (k === 'f' || k === 'F') { try { var p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
     else if (k === '?' || k === 'h' || k === 'H') { toc.classList.remove('open'); help.classList.toggle('open'); }
   });
   document.getElementById('nav').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) (+b.dataset.d > 0 ? next : prev)(); });
