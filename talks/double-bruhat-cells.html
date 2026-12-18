@@ -381,6 +381,18 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 .ex-fig .ax { stroke: #9aa0c8; stroke-width: 2.5; stroke-dasharray: 7 7; }
 .ex-fig .pt0 { fill: var(--blue); stroke: #fff; stroke-width: 3; }
 
+/* additions for the further examples */
+.ex-fig .half.lo { fill: color-mix(in srgb, var(--c-pos) 30%, white); }
+.ex-fig .rule { stroke: var(--c-pos); stroke-width: 2; opacity: 0; }
+.slide[data-step="2"] .ex-fig .rule, .slide[data-step="3"] .ex-fig .rule { opacity: .45; }
+.ex-fig .chart { fill: color-mix(in srgb, var(--blue) 6%, white); }
+.ex-fig .sm { font-size: 22px; }
+.ex-fig.show .s1, .ex-fig.show .s2, .ex-fig.show .s3 { opacity: 1; }
+.ex.narrow { grid-template-columns: 1fr 480px; }
+.ex.narrow .ex-fig { width: 480px; height: 420px; font-size: 30px; }
+.exfig .figcap { text-align: center; font-size: .82em; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+@media print { .ex-fig .rule { opacity: .45; } }
+
 </style>
 </head>
 <body>
@@ -544,7 +556,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <h2>Double Bruhat cells</h2>
 <p>For $u,v\in W$, define</p>
 \[G^{u,v}:=(B^+\dot uB^+)\cap(B^-\dot vB^-).\]
-<div class="card"><span class="label">Cell decomposition</span>
+<div class="card"><span class="label">Cell decomposition (Lusztig 1994)</span>
 <p>Set $G^{u,v}_{&gt;0}:=G^{u,v}\cap G_{\geq0}$. Then $G_{\ge0 }= \bigsqcup_{(u,v) \in W \times W} G^{u,v}_{&gt;0}$.</p>
 <p>Each double reduced word gives positive factorization coordinates and a homeomorphism</p>
 \[G^{u,v}_{&gt;0}\cong(\R_{&gt;0})^{\ell(u)+\ell(v)+\dim T}.\]
@@ -565,7 +577,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <p>Dimensions $1,\ 3,\ 2,\ 2$: each is $\dim T+\ell(u)+\ell(v)$.</p></div>
 <div class="card frag"><span class="label">Positive cells</span>
 <p>$G_{\geq0}=\{a,b,c,d\geq0\}$, and $G^{u,v}_{&gt;0}$ is cut out by replacing $\neq0$ with $&gt;0$.</p>
-<p>In the picture, $a&gt;0$ adds one more factor $\R_{&gt;0}$.</p></div>
+<p>The picture forgets the torus: $G^{u,v}_{&gt;0}\cong T_{&gt;0}\times\R_{&gt;0}^{\ell(u)+\ell(v)}.$</p></div>
 </div>
 <svg class="ex-fig" viewBox="0 0 640 560" aria-label="The b, c plane with the lines b = 0 and c = 0, and the quadrant where b and c are nonnegative">
 <rect class="s2 half" x="250" y="50" width="350" height="280"/>
@@ -580,7 +592,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <text class="s1" x="236" y="372" text-anchor="end">G<tspan dy="-11" font-size="19">e,e</tspan></text>
 </svg>
 </div>
-<aside>The picture shows the $(b,c)$-plane. On $G_{\geq0}$ the entries satisfy $a,d&gt;0$ and $d=(1+bc)/a$, so each point of the quadrant carries a factor $\R_{&gt;0}$.</aside>
+<aside>Writing $g=x(p)\,t\,y(q)$ with $t\in T$, one has $p=b/d$ and $q=c/d$; the picture shows $(p,q)$, which has the same vanishing and signs as $(b,c)$, and forgets $t$.</aside>
 </section>
 
 <!-- 13 -->
@@ -669,6 +681,32 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 </section>
 
 <!-- 18 -->
+<!-- example -->
+<section class="slide" data-aspect="emb">
+<h2>Example: the wonderful compactification of $\mathrm{PGL}_2$</h2>
+<div class="ex">
+<div class="ex-text">
+<p>$\overline G=\mathbb P(M_2)=\mathbb P^3$, with boundary the quadric $ad=bc$, a copy of $\mathbb P^1\times\mathbb P^1$.</p>
+<div class="card frag"><span class="label">The totally nonnegative part $G_{\geq0}$</span>
+<p>In the tetrahedron $a,b,c,d\geq0$: the region $ad&gt;bc$. Its cells are the interior, the faces $b=0$ and $c=0$, and the edge $T_{&gt;0}$.</p></div>
+<div class="card frag"><span class="label">The closure $\overline G_{\geq0}$</span>
+\[\overline G_{\geq0}=\{a,b,c,d\geq0,\ ad\geq bc\}.\]
+<p>It adds $\mathbb P^1_{\geq0}\times\mathbb P^1_{\geq0}$, a square on the quadric: a closed $3$-ball with $4+9=13$ cells.</p></div>
+</div>
+<svg class="ex-fig" viewBox="0 0 640 560" aria-label="A tetrahedron with vertices a, b, c, d; the nonnegative part is bounded by two triangular faces and the quadric ad = bc">
+<path class="s1 half" d="M70 290 L250 64 L520 290 Z"/><path class="s1 half lo" d="M70 290 L340 512 L520 290 Z"/>
+<line class="s2 rule" x1="115" y1="233.5" x2="385" y2="456.5"/><line class="s2 rule" x1="137.5" y1="345.5" x2="317.5" y2="120.5"/><line class="s2 rule" x1="160" y1="177" x2="430" y2="401"/><line class="s2 rule" x1="205" y1="401" x2="385" y2="177"/><line class="s2 rule" x1="205" y1="120.5" x2="475" y2="345.5"/><line class="s2 rule" x1="272.5" y1="456.5" x2="452.5" y2="233.5"/>
+<line class="ax" x1="70" y1="290" x2="250" y2="64"/><line class="ax" x1="250" y1="64" x2="520" y2="290"/><line class="ax" x1="520" y1="290" x2="340" y2="512"/><line class="ax" x1="340" y1="512" x2="70" y2="290"/><line class="ax" x1="70" y1="290" x2="520" y2="290"/><line class="ax" x1="250" y1="64" x2="340" y2="512"/>
+<line class="s1 geo pos" x1="70" y1="290" x2="520" y2="290"/><line class="s2 geo pos" x1="70" y1="290" x2="250" y2="64"/><line class="s2 geo pos" x1="250" y1="64" x2="520" y2="290"/><line class="s2 geo pos" x1="520" y1="290" x2="340" y2="512"/><line class="s2 geo pos" x1="340" y1="512" x2="70" y2="290"/>
+<circle class="s2 pt" cx="70" cy="290" r="10"/><circle class="s2 pt" cx="250" cy="64" r="10"/><circle class="s2 pt" cx="340" cy="512" r="10"/><circle class="s2 pt" cx="520" cy="290" r="10"/>
+<text class="dim" x="44" y="298" text-anchor="end">a</text><text class="dim" x="250" y="44" text-anchor="middle">b</text><text class="dim" x="340" y="546" text-anchor="middle">c</text><text class="dim" x="540" y="298">d</text>
+<text class="s1 lab" x="230" y="215" text-anchor="middle">c = 0</text><text class="s1 lab" x="375" y="390" text-anchor="middle">b = 0</text>
+<text class="s2 lab" x="462" y="440">ad = bc</text>
+</svg>
+</div>
+<aside>The tetrahedron has the four matrix units as vertices. The region is bounded by the two flat faces $b=0$ and $c=0$, hinged along the edge $b=c=0$, and by the saddle surface $ad=bc$ behind them; the edge joining the vertices $b$ and $c$ is not in the closure.</aside>
+</section>
+
 <section class="slide cover s2" data-section="2">
 <svg class="deco" viewBox="0 0 520 640" aria-hidden="true">
 <defs><marker id="wh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
@@ -717,12 +755,45 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <aside>T. A. Springer, 1985; H. Bao, Section 2.1.</aside>
 </section>
 
+<!-- example -->
+<section class="slide">
+<h2>Example: Satake diagrams</h2>
+<div class="satake" style="grid-template-columns:480px auto">
+<div><div class="name">AI: $SL_{n+1}/SO_{n+1}$</div><div class="cond">$w^\bullet=w_0$, &nbsp;$r=n$</div></div>
+<svg width="310" height="72" viewBox="0 0 310 72" aria-label="Satake diagram of type AI: all nodes white">
+<path class="edge" d="M30 30H130M178 30H278"/>
+<circle class="w" cx="30" cy="30" r="7"/><circle class="w" cx="92" cy="30" r="7"/><circle class="w" cx="216" cy="30" r="7"/><circle class="w" cx="278" cy="30" r="7"/>
+<text x="154" y="36">⋯</text>
+<text x="30" y="62">1</text><text x="92" y="62">2</text><text x="216" y="62"><tspan class="it">n</tspan>−1</text><text x="278" y="62" class="it">n</text>
+</svg>
+<div><div class="name">AII: $SL_6/Sp_6$</div><div class="cond">$w^\bullet=w_0\,s_1s_3s_5$, &nbsp;$r=2$</div></div>
+<svg width="310" height="72" viewBox="0 0 310 72" aria-label="Satake diagram of type AII: black and white nodes alternate">
+<path class="edge" d="M30 30H278"/>
+<circle class="k" cx="30" cy="30" r="7"/><circle class="w" cx="92" cy="30" r="7"/><circle class="k" cx="154" cy="30" r="7"/><circle class="w" cx="216" cy="30" r="7"/><circle class="k" cx="278" cy="30" r="7"/>
+<text x="30" y="62">1</text><text x="92" y="62">2</text><text x="154" y="62">3</text><text x="216" y="62">4</text><text x="278" y="62">5</text>
+</svg>
+<div><div class="name">AIII: $SL_5/S(GL_2\times GL_3)$</div><div class="cond">$w^\bullet=w_0$, &nbsp;$r=2$</div></div>
+<svg width="310" height="104" viewBox="0 0 310 104" aria-label="Satake diagram of type AIII: four white nodes paired by arrows">
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#343a93"/></marker></defs>
+<path class="edge" d="M30 66H276"/>
+<path class="arc" marker-start="url(#ah2)" marker-end="url(#ah2)" d="M30 55C30 -4 276 -4 276 55"/>
+<path class="arc" marker-start="url(#ah2)" marker-end="url(#ah2)" d="M112 55C112 24 194 24 194 55"/>
+<circle class="w" cx="30" cy="66" r="7"/><circle class="w" cx="112" cy="66" r="7"/><circle class="w" cx="194" cy="66" r="7"/><circle class="w" cx="276" cy="66" r="7"/>
+<text x="30" y="98">1</text><text x="112" y="98">2</text><text x="194" y="98">3</text><text x="276" y="98">4</text>
+</svg>
+</div>
+<p class="small" style="text-align:center">Black nodes: $I_\bullet$, with longest element $w_\bullet\in W_{I_\bullet}$. Arrows: the diagram involution $\tau$.</p>
+<p class="key">$w^\bullet=w_0w_\bullet$, &nbsp;and $r$ is the number of $\tau$-orbits of white nodes.</p>
+<aside>H. Bao, Total positivity and symmetric spaces, Section 2.1.</aside>
+</section>
+
 <!-- 21 -->
 <section class="slide" data-aspect="">
 <h2>What should replace the double Bruhat cells of $G$?</h2>
 <div class="card"><span class="label">The naive and very “natural” answer</span>
 <p>$B$-orbits, or intersections of $B^+$-orbits with $B^-$-orbits on $G/K$.</p>
 </div>
+<div class="group frag">
 <p>But what properties of the double Bruhat cells of $G$ must be preserved?</p>
 <ul>
 <li>They are $T$-leaves of the Poisson structure.</li>
@@ -731,6 +802,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <li>Their closures are compatibly split subvarieties of $G$ in characteristic $p$.</li>
 <li>Large double Bruhat varieties generate a good stratification of the wonderful compactification.</li>
 </ul>
+</div>
 <p class="warn frag">The naive answer is incorrect: these strata do not satisfy those requirements.</p>
 <aside>H. Bao, Total positivity and symmetric spaces, Introduction 1.3 and Section 2.2.</aside>
 </section>
@@ -803,12 +875,13 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <h2>The construction recovers classical double Bruhat cells</h2>
 <p>Let $G=H\times H$ with $B_G^+=B_H^+\times B_H^-$ and $B_G^-=B_H^-\times B_H^+$. We consider</p>
 \[\theta(x,y)=(y,x),\qquad K=\Delta H.\]
-\[\blue{G/K\xrightarrow{\sim}H,\quad (x,y)K\mapsto xy^{-1}.}\]
+\[\blue{G/K\cong (H\times H)/\Delta(H)\xrightarrow{\sim}H,\quad (x,y)K\mapsto xy^{-1}.}\]
 <p>Now $\red{\widetilde G=G\times G=H^4}$, and the Remark applies to</p>
 \[\widetilde\theta(g_1,g_2)=\bigl(\theta(g_2),\theta(g_1)\bigr).\]
 <p>For $u=(u_1,u_2)\in W_H\times W_H$, the double Bruhat cell is</p>
 \[\mathring S_u\cong(B_H^+\dot{u}_1 \dot{w}_0B_H^+)\cap(B_H^-\dot{w}_0 \dot{u}_2^{-1}B_H^-),\]
 <p>an ordinary double Bruhat cell of $H$.</p>
+<p class="key">The correct point of view emphasizes $(H\times H)/\Delta(H)\hookrightarrow H\times H$.</p>
 <aside>H. Bao, Remark 2.3 and Example 3.6.</aside>
 </section>
 
@@ -845,7 +918,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <div class="ex-text">
 <p>Take $\theta(g)=(g^{T})^{-1}$. The map $gK\mapsto gg^{T}$ identifies</p>
 \[S\;\cong\;\Big\{\begin{pmatrix}a&amp;b\\ b&amp;c\end{pmatrix}:\ ac-b^2\neq0\Big\}\Big/\text{scalars}.\]
-<p>The positive definite matrices form a disc. Here $w^\bullet=s$ and $r=1$.</p>
+<p>In $\mathbb P^2(\R)$ the conic $ac=b^2$ bounds a disc, the definite matrices; outside is a Möbius band, the indefinite ones. Here $w^\bullet=s$, $r=1$.</p>
 <div class="card frag"><span class="label">Double Bruhat cells</span>
 <p>$\mathring S_e=\{b\neq0\}$ of dimension $2$, &nbsp; $\mathring S_s=\{b=0\}$ of dimension $1$.</p></div>
 <div class="card frag"><span class="label">Positive cells</span>
@@ -865,6 +938,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <text class="s1 dim" x="170" y="290" text-anchor="middle">b &lt; 0</text>
 <text class="s1" x="390" y="290" text-anchor="middle">b &gt; 0</text>
 <text class="s3 lab" x="508" y="290">ac = b²</text>
+<text class="dim sm" x="20" y="60">indefinite</text><text class="dim sm" x="150" y="200">definite</text>
 </svg>
 </div>
 <aside>A computation from the definitions on the previous slides, with $\mathring S_u=\iota^{-1}(B^+\dot uB^-\dot w^{\bullet})$ and $\iota(gK)=gg^{T}$.</aside>
@@ -906,7 +980,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <text x="154" y="50">4</text><text x="176" y="125">2</text>
 </svg>
 </div>
-<p class="small">Black nodes: $I_\bullet$; double-headed arrows pair white nodes under $\tau$.</p>
+<p class="key">Remark: these symmetric pairs are all Hermitian.</p>
 <aside>H. Bao, Total positivity and symmetric spaces, Section 2.1; H. Bao and W. Wang, Canonical bases arising from quantum symmetric pairs, Example 3.3 and Table 4, arXiv:1610.09271. For AIII, tau(i)=n+1-i; for AIV, tau exchanges 1 and n. Compressed chains are interpreted with coincident endpoints when they contain one node.</aside>
 </section>
 
@@ -985,7 +1059,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <section data-aspect="" data-check="1"></section>
 
 <!-- 37 -->
-<section class="slide dense" data-aspect="fro">
+<section class="slide" data-aspect="fro">
 <h2>Frobenius splittings</h2>
 <div class="card"><span class="label">Theorem (Bao–Song 2026, in characteristic $p&gt;2$)</span>
 <ol>
@@ -1011,10 +1085,22 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <section data-aspect="" data-check="2"></section>
 
 <!-- 40 -->
-<section class="slide dense" data-aspect="emb">
-<h2>Bruhat atlas on wonderful symmetric varieties</h2>
-<p><b>Remark.</b> The wonderful compactification of $\mathrm{PGL}_2/\mathrm{PO}_2$ admits no ordinary Bruhat atlas for this double Bruhat stratification. Geometrically, the strata can not be modeled locally by Richardson varieties in general.</p>
-<div class="group frag">
+<section class="slide" data-aspect="emb">
+<h2>Bruhat atlas</h2>
+<p>A <b>Bruhat atlas</b> on a stratified variety $(X,\mathcal S)$ is an open cover by charts $U$ with</p>
+\[U\cong C_v,\qquad Z\cap U\cong\mathring R_{u,v}\quad (Z\in\mathcal S),\]
+<p>where $C_v$ is a Schubert cell of a Kac–Moody flag variety and the $\mathring R_{u,v}\subset C_v$ are its open Richardson varieties.</p>
+<ul>
+<li>Locally the strata look like Richardson varieties, so their geometry and positivity reduce to the case of flag varieties.</li>
+<li>He–Xie 2026 used a Bruhat atlas on $\overline G$ to prove that $\overline G_{\geq0}$ is a regular CW complex.</li>
+</ul>
+<p class="warn frag">This fails in general: the wonderful compactification of $\mathrm{PGL}_2/\mathrm{PO}_2$ admits no Bruhat atlas for the double Bruhat stratification.</p>
+<aside>X. He and K. Xie, Regularity of totally nonnegative wonderful compactification, arXiv:2610.16332, 2026. A Bruhat atlas obstruction on the wonderful compactification of PGL2/PO2, Theorem 3.3.</aside>
+</section>
+
+<!-- theorem -->
+<section class="slide" data-aspect="emb">
+<h2>Generalized Bruhat atlas on wonderful symmetric varieties</h2>
 <div class="card"><span class="label">Theorem (Bao–Song 2026+)</span>
 <p>The wonderful compactification admits a generalized Bruhat atlas with charts indexed by $r$, $U_r\cong C_v\times F_r$, where $C_v$ is a Schubert cell and $F_r$ is a smooth double Bruhat cell of a potentially different symmetric space. In each chart, a stratum $Z$ is modeled by</p>
 \[Z\cap U_r \cong \mathring R_{u,v}\times F_r,\]
@@ -1023,8 +1109,34 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <ul>
 <li>Charts are indexed by $T$-fixed point data, given by a subset of the simple spherical roots and a Weyl group element.</li>
 </ul>
+<aside>Generalized Bruhat atlases on wonderful compactifications of symmetric spaces, Theorem A and Section 1.3.</aside>
+</section>
+
+<!-- example -->
+<section class="slide" data-aspect="emb">
+<h2>Example: the atlas for $\mathrm{PGL}_2/\mathrm{PO}_2$</h2>
+<div class="ex">
+<div class="ex-text">
+<p>$X=\mathbb P^2$. Put $\Delta=ac-b^2$. The atlas has three charts:</p>
+\[X=\{a\neq0\}\ \cup\ \{c\neq0\}\ \cup\ \{b\Delta\neq0\}.\]
+<div class="card frag"><span class="label">Traditional charts: $\{a\neq0\}$ and $\{c\neq0\}$</span>
+<p>In the coordinates $(b/a,\ \Delta/a^2)$ the line $b=0$ and the conic $\Delta=0$ become the coordinate axes: the Richardson pieces of a $2$-dimensional Schubert cell of type $A_2$, as in an ordinary Bruhat atlas. Here $F$ is a point.</p></div>
+<div class="card def frag"><span class="label">The new chart: $\{b\Delta\neq0\}$</span>
+<p>The Schubert cell is a point, and $F=\mathring S_e$ is the whole dense double Bruhat cell. It contains the fixed point $[0:1:0]$.</p></div>
 </div>
-<aside>Generalized Bruhat atlases on wonderful compactifications of symmetric spaces, Theorem A and Section 1.3. A Bruhat atlas obstruction on the wonderful compactification of PGL2/PO2, Theorem 3.3.</aside>
+<svg class="ex-fig" viewBox="0 0 640 560" aria-label="The chart a not zero: the line b = 0 and the conic become the two coordinate axes">
+<rect class="s1 chart" x="60" y="60" width="500" height="440" rx="18"/>
+<line class="ax" x1="60" y1="330" x2="560" y2="330"/><line class="ax" x1="250" y1="60" x2="250" y2="500"/>
+<line class="s1 geo" x1="60" y1="330" x2="560" y2="330"/><line class="s1 geo" x1="250" y1="60" x2="250" y2="500"/>
+<circle class="s1 pt0" cx="250" cy="330" r="10"/>
+<text class="dim" x="572" y="338">b/a</text><text class="dim" x="250" y="44" text-anchor="middle">Δ/a²</text>
+<text class="s1" x="410" y="366" text-anchor="middle">conic Δ = 0</text>
+<text class="s1" x="236" y="130" text-anchor="end">b = 0</text>
+<text class="s1" x="236" y="366" text-anchor="end">[1:0:0]</text>
+<text class="s1 dim" x="410" y="200" text-anchor="middle">bΔ ≠ 0</text>
+</svg>
+</div>
+<aside>Generalized Bruhat atlases on wonderful compactifications of symmetric spaces, Section 1.2 (the binary symmetric space).</aside>
 </section>
 
 <!-- 41 -->
@@ -1035,11 +1147,23 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <h2>Total positivity on wonderful symmetric varieties</h2>
 <p>Let $\mathcal S$ be the double Bruhat stratification of $X$.</p>
 \[X_{\geq0}=\overline{S_{\geq0}}^{\,\mathrm{Hausdorff}}\subset X(\R),\qquad Z_{&gt;0}=X_{\geq0}\cap Z(\R)\quad (Z\in\mathcal S).\]
+<div class="ex narrow">
 <div class="card"><span class="label">Theorem (Bao–Song 2026+)</span>
 <ul>
 <li>Each $Z_{&gt;0}$ is homeomorphic to $\mathbb{R}_{&gt;0}^{\dim Z}$.</li>
-<li>The cells $Z_{&gt;0}$ form a regular CW complex on $X_{\geq0}$. Each cell closure is a closed ball, and the face poset agrees with the algebraic closure order on $\mathcal S$.</li>
+<li>$X_{\geq0}$ is a regular CW complex homeomorphic to a closed ball.</li>
 </ul>
+</div>
+<div class="exfig frag"><svg class="ex-fig show" viewBox="0 0 640 560" aria-label="The closed half-disc: the totally nonnegative part of the compactification of PGL2/PO2">
+<circle class="conic" cx="280" cy="280" r="210"/>
+<path class="s2 half" d="M280 70A210 210 0 0 1 280 490Z"/>
+<path class="s3 arc" d="M280 70A210 210 0 0 1 280 490"/>
+<line class="s2 geo pos" x1="280" y1="70" x2="280" y2="490"/>
+<circle class="s3 pt" cx="280" cy="70" r="10"/><circle class="s3 pt" cx="280" cy="490" r="10"/>
+<text class="s1" x="280" y="42" text-anchor="middle">b = 0</text>
+<text class="s1" x="390" y="290" text-anchor="middle">b &gt; 0</text>
+<text class="s3 lab" x="508" y="290">ac = b²</text>
+</svg><div class="figcap">$\mathrm{PGL}_2/\mathrm{PO}_2$: a closed disc, $5$ cells</div></div>
 </div>
 <aside>Total positivity in the wonderful compactification of a symmetric space, 20 November 2026, Theorem 1(3). The theorem assumes the adapted pinning satisfies Bao's parity condition.</aside>
 </section>
@@ -1049,7 +1173,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 
 <!-- 44 -->
 <section class="slide dense" data-aspect="">
-<h2>Double Bruhat cells: from $G$ to $G/K$</h2>
+<h2>From $G\cong (G\times G)/\Delta(G)$ to $G/K$</h2>
 <table class="compare">
 <tr><th></th><th>Reductive group $G$</th><th>Symmetric space $G/K$</th></tr>
 <tr class="frag" style="--a:var(--c-pos)"><td><span class="chip">Positivity</span></td>
