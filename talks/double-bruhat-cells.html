@@ -360,6 +360,27 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 .cover .conf b { color: #fff; font-weight: 600; }
 .cover.active .conf { animation: rise .8s var(--ease) backwards; animation-delay: .55s; }
 
+/* the PGL2/PO2 example: text on the left, a drawing that follows the reveal steps */
+.ex { display: grid; grid-template-columns: 1fr 560px; gap: 44px; align-items: center; }
+.ex-text > * + * { margin-top: .5em; }
+.ex-text .card { padding-top: 14px; padding-bottom: 14px; }
+.ex-fig { width: 560px; height: 490px; font-size: 27px; font-style: italic; font-weight: 600; fill: var(--blue); }
+.ex-fig .conic { fill: #fff; stroke: #9aa0c8; stroke-width: 2.5; stroke-dasharray: 7 7; }
+.ex-fig .geo { stroke: var(--blue); stroke-width: 4.5; stroke-linecap: round; }
+.ex-fig .geo.pos { stroke: var(--c-pos); stroke-width: 6; }
+.ex-fig .half { fill: color-mix(in srgb, var(--c-pos) 20%, white); }
+.ex-fig .arc { fill: none; stroke: var(--c-pos); stroke-width: 6; }
+.ex-fig .pt { fill: var(--c-pos); stroke: #fff; stroke-width: 3; }
+.ex-fig .dim { fill: var(--muted); font-weight: 500; }
+.ex-fig .lab { fill: var(--c-pos); }
+.ex-fig .s1, .ex-fig .s2, .ex-fig .s3 { opacity: 0; transition: opacity .6s var(--ease); }
+.slide[data-step="1"] .s1, .slide[data-step="2"] .s1, .slide[data-step="3"] .s1,
+.slide[data-step="2"] .s2, .slide[data-step="3"] .s2, .slide[data-step="3"] .s3 { opacity: 1; }
+@media print { .ex-fig .s1, .ex-fig .s2, .ex-fig .s3 { opacity: 1; } }
+.ex-text .later { color: var(--blue); font-weight: 600; white-space: nowrap; }
+.ex-fig .ax { stroke: #9aa0c8; stroke-width: 2.5; stroke-dasharray: 7 7; }
+.ex-fig .pt0 { fill: var(--blue); stroke: #fff; stroke-width: 3; }
+
 </style>
 </head>
 <body>
@@ -530,6 +551,36 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <p>In particular, $G^{u,v}_{&gt;0}$ is a <span class="blue"><b>topological cell</b></span>.</p>
 </div>
 <aside>S. Fomin and A. Zelevinsky, Double Bruhat cells and total positivity, JAMS 1999.</aside>
+</section>
+
+<!-- example -->
+<section class="slide" data-aspect="pos">
+<h2>Example: $SL_2$</h2>
+<div class="ex">
+<div class="ex-text">
+<p>Write $g=\begin{pmatrix}a&amp;b\\ c&amp;d\end{pmatrix}$ with $ad-bc=1$; $W=\{e,s\}$.</p>
+<div class="card frag"><span class="label">Double Bruhat cells</span>
+<p>$G^{e,e}=\{b=c=0\}=T$, &nbsp; $G^{s,s}=\{b\neq0,\ c\neq0\}$,</p>
+<p>$G^{e,s}=\{c=0,\ b\neq0\}$, &nbsp; $G^{s,e}=\{b=0,\ c\neq0\}$.</p>
+<p>Dimensions $1,\ 3,\ 2,\ 2$: each is $\dim T+\ell(u)+\ell(v)$.</p></div>
+<div class="card frag"><span class="label">Positive cells</span>
+<p>$G_{\geq0}=\{a,b,c,d\geq0\}$, and $G^{u,v}_{&gt;0}$ is cut out by replacing $\neq0$ with $&gt;0$.</p>
+<p>In the picture, $a&gt;0$ adds one more factor $\R_{&gt;0}$.</p></div>
+</div>
+<svg class="ex-fig" viewBox="0 0 640 560" aria-label="The b, c plane with the lines b = 0 and c = 0, and the quadrant where b and c are nonnegative">
+<rect class="s2 half" x="250" y="50" width="350" height="280"/>
+<line class="ax" x1="40" y1="330" x2="600" y2="330"/><line class="ax" x1="250" y1="50" x2="250" y2="530"/>
+<line class="s1 geo" x1="40" y1="330" x2="600" y2="330"/><line class="s1 geo" x1="250" y1="50" x2="250" y2="530"/>
+<line class="s2 geo pos" x1="250" y1="330" x2="600" y2="330"/><line class="s2 geo pos" x1="250" y1="50" x2="250" y2="330"/>
+<circle class="s1 pt0" cx="250" cy="330" r="10"/><circle class="s2 pt" cx="250" cy="330" r="10"/>
+<text class="dim" x="612" y="338">b</text><text class="dim" x="250" y="36" text-anchor="middle">c</text>
+<text class="s1" x="425" y="195" text-anchor="middle">G<tspan dy="-11" font-size="19">s,s</tspan></text>
+<text class="s1" x="425" y="372" text-anchor="middle">G<tspan dy="-11" font-size="19">e,s</tspan></text>
+<text class="s1" x="236" y="150" text-anchor="end">G<tspan dy="-11" font-size="19">s,e</tspan></text>
+<text class="s1" x="236" y="372" text-anchor="end">G<tspan dy="-11" font-size="19">e,e</tspan></text>
+</svg>
+</div>
+<aside>The picture shows the $(b,c)$-plane. On $G_{\geq0}$ the entries satisfy $a,d&gt;0$ and $d=(1+bc)/a$, so each point of the quadrant carries a factor $\R_{&gt;0}$.</aside>
 </section>
 
 <!-- 13 -->
@@ -785,6 +836,38 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
 <p>Each $S_u^{&gt;0}$ is a connected component of $\mathring S_u(\R)$.</p>
 <p>The full theorem establishes several other expected properties.</p>
 <aside>The theorem also gives Gaussian decompositions $S_{\geq0}\subset (B^-K/K)\cap(B^+K/K)$, contractibility of $S_{\geq0}$, and subtraction-free transition functions. Source: H. Bao, Theorem 3.5(1), (4), (5), (6), (7), and (8).</aside>
+</section>
+
+<!-- example -->
+<section class="slide" data-aspect="pos">
+<h2>Example: $\mathrm{PGL}_2/\mathrm{PO}_2$</h2>
+<div class="ex">
+<div class="ex-text">
+<p>Take $\theta(g)=(g^{T})^{-1}$. The map $gK\mapsto gg^{T}$ identifies</p>
+\[S\;\cong\;\Big\{\begin{pmatrix}a&amp;b\\ b&amp;c\end{pmatrix}:\ ac-b^2\neq0\Big\}\Big/\text{scalars}.\]
+<p>The positive definite matrices form a disc. Here $w^\bullet=s$ and $r=1$.</p>
+<div class="card frag"><span class="label">Double Bruhat cells</span>
+<p>$\mathring S_e=\{b\neq0\}$ of dimension $2$, &nbsp; $\mathring S_s=\{b=0\}$ of dimension $1$.</p></div>
+<div class="card frag"><span class="label">Positive cells</span>
+<p>$S_e^{&gt;0}=\{b&gt;0\}\cong\R_{&gt;0}^2$, &nbsp; $S_s^{&gt;0}=\{b=0\}\cong\R_{&gt;0}$.</p>
+<p>$S_{\geq0}$ is the half-disc $b\geq0$.</p></div>
+<div class="card frag"><span class="label">Inside $\mathbb P^2$, the wonderful compactification of $S$</span>
+<p>The closure adds the arc of the conic $ac=b^2$ and its two endpoints: a closed half-disc. <span class="later">More on this later.</span></p></div>
+</div>
+<svg class="ex-fig" viewBox="0 0 640 560" aria-label="The disc of positive definite matrices, the line b = 0 and the half-disc b at least 0">
+<circle class="conic" cx="280" cy="280" r="210"/>
+<path class="s2 half" d="M280 70A210 210 0 0 1 280 490Z"/>
+<path class="s3 arc" d="M280 70A210 210 0 0 1 280 490"/>
+<line class="s1 geo" x1="280" y1="70" x2="280" y2="490"/>
+<line class="s2 geo pos" x1="280" y1="70" x2="280" y2="490"/>
+<circle class="s3 pt" cx="280" cy="70" r="10"/><circle class="s3 pt" cx="280" cy="490" r="10"/>
+<text class="s1" x="280" y="42" text-anchor="middle">b = 0</text>
+<text class="s1 dim" x="170" y="290" text-anchor="middle">b &lt; 0</text>
+<text class="s1" x="390" y="290" text-anchor="middle">b &gt; 0</text>
+<text class="s3 lab" x="508" y="290">ac = b²</text>
+</svg>
+</div>
+<aside>A computation from the definitions on the previous slides, with $\mathring S_u=\iota^{-1}(B^+\dot uB^-\dot w^{\bullet})$ and $\iota(gK)=gg^{T}$.</aside>
 </section>
 
 <!-- 29 -->
@@ -1165,6 +1248,7 @@ table.compare .who { display: block; font-size: .72em; color: var(--muted); marg
     }
     step = st;
     sec._frags.forEach(function (f, k) { f.classList.toggle('on', k < step); });
+    sec.setAttribute('data-step', step);
     chrome.classList.toggle('on-cover', sec.classList.contains('cover'));
     $('.sec', chrome).forEach(function (el) { el.classList.toggle('on', +el.dataset.s === sec._section); });
     chrome.querySelector('.num').textContent = (i + 1) + ' / ' + slides.length;
